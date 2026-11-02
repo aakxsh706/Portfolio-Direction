@@ -29,11 +29,11 @@ const pixel = VT323({
 export const metadata: Metadata = {
   title: "Aakash A — Portfolio",
   description:
-    "Aakash A, a pre-final year B.Tech student in Artificial Intelligence & Data Science. A short film about learning machines, then the work: projects, approach and contact.",
+    "Aakash A: developer, designer and video editor, and a B.Tech AI & Data Science student. A short film about making things, then the work: hackathons, websites, design, video and skills.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#05070d",
+  themeColor: "#120d08",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

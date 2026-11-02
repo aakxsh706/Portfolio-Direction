@@ -113,12 +113,12 @@ export function CaseStudy({
             <div className="flex flex-col gap-10 lg:py-6">
               <header className="grid gap-5">
                 <p data-cs-fade className="hud text-ink-2">
-                  {project.type} · {project.stack} · {project.year}
+                  {project.kind}{project.result ? ` · ${project.result}` : ""} · {project.type} · {project.year}
                 </p>
-                <h2 id="case-title" data-cs-title className="display text-giant">
+                <h2 id="case-title" data-cs-title className="heading">
                   {project.title}
                 </h2>
-                <p data-cs-fade className="text-lede text-ink-2">
+                <p data-cs-fade className="desc">
                   {project.summary}
                 </p>
               </header>
@@ -126,7 +126,7 @@ export function CaseStudy({
               <div className="hairline" data-cs-fade />
 
               {project.story.map((p, i) => (
-                <p key={i} data-cs-fade className="max-w-prose text-[1.05rem] leading-relaxed text-ink">
+                <p key={i} data-cs-fade className="desc max-w-prose">
                   {p}
                 </p>
               ))}

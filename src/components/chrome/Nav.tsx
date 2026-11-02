@@ -65,7 +65,12 @@ export function Nav() {
         >
           Skip to content
         </a>
-        <div className="flex items-center justify-between gap-4 px-[clamp(1rem,4vw,3rem)] pt-[clamp(1rem,2.4vw,1.75rem)]">
+        {/* a frosted bar keeps the links readable over the page; the film stays uncovered */}
+        <div
+          aria-hidden
+          className={`absolute inset-0 border-b border-white/10 bg-[#120d08]/85 backdrop-blur-xl transition-opacity duration-500 ${chapter > 0 && !open ? "opacity-100" : "opacity-0"}`}
+        />
+        <div className="relative flex items-center justify-between gap-4 px-[clamp(1rem,4vw,3rem)] py-[clamp(0.6rem,1vw,0.9rem)]">
           <a
             data-nav-item
             href="#story"
@@ -90,7 +95,7 @@ export function Nav() {
           <nav
             data-nav-item
             aria-label="Chapters"
-            className={`pointer-events-auto hidden lg:block ${open ? "invisible" : ""}`}
+            className={`pointer-events-auto hidden xl:block ${open ? "invisible" : ""}`}
           >
             <ul
               ref={pill}
@@ -286,7 +291,7 @@ function MenuOverlay({
         </nav>
 
         <div className="grid gap-10 lg:justify-self-end lg:text-right">
-          <p data-menu-fade className="max-w-sm text-lede text-ink-2 lg:ml-auto">
+          <p data-menu-fade className="desc max-w-sm lg:ml-auto">
             “{CHAPTERS[chapter].blurb}”
           </p>
           <div data-menu-fade className="grid gap-2">

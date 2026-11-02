@@ -30,6 +30,7 @@ let crackle: GainNode;
 
 let enabled = false;
 let scene: SoundScene = "room";
+let ducked = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
@@ -233,7 +234,7 @@ function applyScene(time = 1.6) {
   const l = LEVELS[scene];
   roomTone.gain.setTargetAtTime(l.room, t, time / 3);
   hum.gain.setTargetAtTime(l.hum, t, time / 3);
-  music.gain.setTargetAtTime(l.music, t, time / 3);
+  music.gain.setTargetAtTime(ducked ? 0 : l.music, t, time / 3);
   musicFilter.frequency.setTargetAtTime(l.filter, t, time / 3);
   crackle.gain.setTargetAtTime(l.crackle, t, time / 3);
 }
@@ -331,6 +332,12 @@ export const sound = {
       window.removeEventListener("pointerdown", start);
       window.removeEventListener("keydown", start);
     };
+  },
+  /** silence the music while a video with its own sound is playing */
+  duck(on: boolean) {
+    if (on === ducked) return;
+    ducked = on;
+    if (live()) applyScene(0.8);
   },
   setScene(next: SoundScene) {
     if (next === scene) return;

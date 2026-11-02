@@ -47,7 +47,7 @@ export function Hud() {
       const latest = FRAGMENTS.find((f) => f.id === fragments[fragments.length - 1]);
       setNote(
         fragments.length === FRAGMENTS.length
-          ? "All five bits found. Something changes in the contact form."
+          ? `All ${FRAGMENTS.length} bits found. Something changes in the contact form.`
           : `Bit found in ${latest?.where}. ${fragments.length} of ${FRAGMENTS.length}.`,
       );
     }

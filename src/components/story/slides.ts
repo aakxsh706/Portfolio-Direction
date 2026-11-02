@@ -44,7 +44,7 @@ export function createSlides(slides: Slide[], display: string, sans: string) {
     const tw = g.measureText(s.tag).width;
     const x = 110;
     const y = 214;
-    g.fillStyle = "#4c7dff";
+    g.fillStyle = "#f4c04d";
     g.beginPath();
     g.roundRect(x, y, tw + 52, 64, 32);
     g.fill();
@@ -53,7 +53,7 @@ export function createSlides(slides: Slide[], display: string, sans: string) {
     g.lineTo(x + tw + 56, y + 84);
     g.lineTo(x + tw + 44, y + 50);
     g.fill();
-    g.fillStyle = "#ffffff";
+    g.fillStyle = "#120d08";
     g.textBaseline = "middle";
     g.textAlign = "left";
     g.fillText(s.tag, x + 26, y + 33);
@@ -74,13 +74,13 @@ export function createSlides(slides: Slide[], display: string, sans: string) {
       if (k === key) return;
       key = k;
       const grad = g.createLinearGradient(0, 0, 0, H);
-      grad.addColorStop(0, "#13254a");
-      grad.addColorStop(1, "#0a142b");
+      grad.addColorStop(0, "#33261a");
+      grad.addColorStop(1, "#120d08");
       g.fillStyle = grad;
       g.fillRect(0, 0, W, H);
       // ghost letters
       g.font = `440px ${display}`;
-      g.fillStyle = "rgba(78, 116, 186, 0.2)";
+      g.fillStyle = "rgba(205, 152, 69, 0.18)";
       g.textBaseline = "alphabetic";
       g.textAlign = "left";
       g.fillText("HELLO", -30, 420);

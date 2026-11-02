@@ -122,19 +122,19 @@ export function Loader() {
           <div className="relative">
             <div
               data-face
-              className="relative grid size-[clamp(7rem,14vw,10rem)] place-items-center rounded-[22%] border-[3px] border-[#efe6d2] bg-[#0b1a33] shadow-[0_0_60px_10px_rgb(76_125_255/0.25)]"
+              className="relative grid size-[clamp(7rem,14vw,10rem)] place-items-center rounded-[22%] border-[3px] border-[#efe6d2] bg-[#241a11] shadow-[0_0_60px_10px_rgb(205_152_69/0.25)]"
             >
               <div className="flex gap-[clamp(1.2rem,2.6vw,1.9rem)]">
                 {[0, 1].map((i) => (
-                  <span key={i} data-eye className="block h-[clamp(1.1rem,2.2vw,1.6rem)] w-[clamp(0.8rem,1.6vw,1.15rem)] origin-center bg-[#8fc2ff]" />
+                  <span key={i} data-eye className="block h-[clamp(1.1rem,2.2vw,1.6rem)] w-[clamp(0.8rem,1.6vw,1.15rem)] origin-center bg-[#f4c04d]" />
                 ))}
               </div>
               <span data-mouth className="absolute bottom-[24%] block h-[3px] w-[18%] bg-[#efe6d2]" />
               <span aria-hidden className="absolute -top-3 left-1/2 block h-3 w-[3px] -translate-x-1/2 bg-[#efe6d2]" />
-              <span aria-hidden className="absolute -top-5 left-1/2 block size-2.5 -translate-x-1/2 rounded-full bg-[#4c7dff]" />
+              <span aria-hidden className="absolute -top-5 left-1/2 block size-2.5 -translate-x-1/2 rounded-full bg-[#f4c04d]" />
             </div>
             {["z", "z", "Z"].map((z, i) => (
-              <span key={i} data-z aria-hidden className="pixel absolute -right-2 top-0 text-3xl text-[#8fc2ff] opacity-0">
+              <span key={i} data-z aria-hidden className="pixel absolute -right-2 top-0 text-3xl text-[#f4c04d] opacity-0">
                 {z}
               </span>
             ))}
@@ -143,7 +143,7 @@ export function Loader() {
         </div>
       </div>
 
-      <div data-line className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 scale-x-0 bg-white opacity-0 shadow-[0_0_24px_4px_rgb(143_194_255/0.8)]" />
+      <div data-line className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 scale-x-0 bg-white opacity-0 shadow-[0_0_24px_4px_rgb(244_192_77/0.8)]" />
 
       <div data-meta className="hud absolute inset-x-[6vw] bottom-8 flex justify-between text-white/50">
         <span>

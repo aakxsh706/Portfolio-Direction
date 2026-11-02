@@ -200,7 +200,7 @@ function posterSun() {
     g.fillStyle = "#f3ead8";
     g.font = "bold 34px Impact, sans-serif";
     g.textAlign = "center";
-    g.fillText("NEURAL", 128, 60);
+    g.fillText("LATE", 128, 60);
     g.fillText("NIGHTS", 128, 98);
   });
 }
@@ -220,9 +220,9 @@ function posterRobot() {
     g.fillStyle = "#2a2018";
     g.font = "bold 30px Impact, sans-serif";
     g.textAlign = "center";
-    g.fillText("HELLO, AI", 128, 250);
+    g.fillText("HELLO, WORLD", 128, 250);
     g.font = "16px Georgia, serif";
-    g.fillText("be kind to your robots", 128, 284);
+    g.fillText("make it, then make it better", 128, 284);
   });
 }
 
@@ -284,8 +284,8 @@ function noteTexture() {
     g.font = "italic 600 40px Georgia, serif";
     g.fillText("TODO:", 26, 100);
     g.font = "italic 34px Georgia, serif";
-    g.fillText("wake the AI", 26, 160);
-    g.fillText("ask why", 26, 212);
+    g.fillText("make something", 26, 160);
+    g.fillText("ship it", 26, 212);
   });
 }
 

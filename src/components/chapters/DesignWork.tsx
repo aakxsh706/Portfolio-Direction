@@ -1,0 +1,249 @@
+"use client";
+
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { X } from "lucide-react";
+import { useLenis } from "@/components/chrome/SmoothScroll";
+import { chapterById, DESIGN_WORK, FRESH_BASKET, type DesignCategory, type DesignPiece } from "@/lib/content";
+import { gsap, MQ, prefersReducedMotion, SplitText, useGSAP } from "@/lib/motion";
+import { Fragment } from "@/components/ui/Fragment";
+import { RevealPrint } from "@/components/ui/RevealPrint";
+
+const chapter = chapterById("design");
+const FILTERS: ("All" | DesignCategory)[] = ["All", "Poster", "Advertisement"];
+
+type Opened = { piece: DesignPiece; tile: HTMLElement; frame: HTMLElement };
+
+/**
+ * A piece at full size: the artwork lifts out of its place in the gallery, grows
+ * to fill the screen as the room dims, and flies back on close. Not a native
+ * <dialog>: the top layer would hide the custom cursor.
+ */
+function Lightbox({ opened, onClosed }: { opened: Opened; onClosed: () => void }) {
+  const { piece, tile, frame: source } = opened;
+  const lenis = useLenis();
+  const root = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const art = useRef<HTMLDivElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const closing = useRef(false);
+  const onClosedRef = useRef(onClosed);
+  const [thumb] = useState(() => source.querySelector("img")?.currentSrc ?? "");
+
+  // the transform that puts the full-size artwork exactly over its gallery tile
+  const flight = useCallback(() => {
+    const from = source.getBoundingClientRect();
+    const to = art.current!.getBoundingClientRect();
+    const scale = gsap.getProperty(art.current, "scaleX") as number;
+    const x = gsap.getProperty(art.current, "x") as number;
+    const y = gsap.getProperty(art.current, "y") as number;
+    const width = to.width / scale;
+    return { x: from.left - (to.left - x), y: from.top - (to.top - y), scale: from.width / width };
+  }, [source]);
+
+  const close = useCallback(() => {
+    if (closing.current) return;
+    closing.current = true;
+    const done = () => {
+      gsap.set(tile, { visibility: "visible" });
+      onClosedRef.current();
+    };
+    if (prefersReducedMotion()) return done();
+    gsap
+      .timeline({ onComplete: done })
+      .to("[data-lb-caption] > *", { opacity: 0, y: 12, duration: 0.2, ease: "power2.in" }, 0)
+      .to(art.current, { ...flight(), rotate: 0, borderRadius: 16, duration: 0.7, ease: "expo.inOut" }, 0)
+      .to("[data-lb-dim]", { opacity: 0, duration: 0.55, ease: "power2.inOut" }, 0.1);
+  }, [flight, tile]);
+
+  // fit the artwork to the stage, keeping its shape
+  const fit = useCallback(() => {
+    const box = stage.current!.getBoundingClientRect();
+    const k = Math.min(box.width / piece.width, box.height / piece.height);
+    const width = piece.width * k;
+    const height = piece.height * k;
+    gsap.set(art.current, { width, height, left: (box.width - width) / 2, top: (box.height - height) / 2 });
+  }, [piece]);
+
+  useLayoutEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    fit();
+    lenis?.stop();
+    gsap.set(tile, { visibility: "hidden" });
+    closeButton.current?.focus({ preventScroll: true });
+
+    const ctx = gsap.context(() => {
+      if (prefersReducedMotion()) return;
+      gsap
+        .timeline()
+        .from("[data-lb-dim]", { opacity: 0, duration: 0.6, ease: "power2.out" }, 0)
+        .from(art.current, { ...flight(), rotate: -3, borderRadius: 16, duration: 0.95, ease: "expo.inOut" }, 0)
+        .fromTo(art.current, { boxShadow: "0 0 0 rgb(0 0 0 / 0)" }, { boxShadow: "0 40px 120px rgb(0 0 0 / 0.75)", duration: 0.7, ease: "power2.out" }, 0.3)
+        .from("[data-lb-caption] > *", { opacity: 0, y: 18, duration: 0.7, stagger: 0.08, ease: "expo.out" }, 0.65);
+    }, root);
+
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("resize", fit);
+    return () => {
+      ctx.revert();
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", fit);
+      gsap.set(tile, { visibility: "visible" });
+      lenis?.start();
+      opener?.focus({ preventScroll: true });
+    };
+  }, [close, fit, flight, lenis, tile]);
+
+  return (
+    <div ref={root} role="dialog" aria-modal="true" aria-label={`${piece.title}, ${piece.client}`} onClick={close} className="fixed inset-0 z-[95] grid grid-rows-[1fr_auto] gap-4 p-[clamp(1rem,3vw,2.5rem)]">
+      <div data-lb-dim aria-hidden className="absolute inset-0 bg-black/90 backdrop-blur-md" />
+      <div ref={stage} className="relative min-h-0">
+        {/* the gallery's copy shows underneath, so nothing flashes while the large one loads */}
+        <div ref={art} className="absolute origin-top-left overflow-hidden will-change-transform" style={{ backgroundImage: `url("${thumb}")`, backgroundSize: "100% 100%" }}>
+          <Image src={piece.image} alt={`${piece.title}, ${piece.client}`} fill sizes="90vw" priority className="object-cover" />
+        </div>
+      </div>
+      <div data-lb-caption className="relative flex items-center justify-between gap-4">
+        <p>
+          <span className="subheading block text-white">{piece.title}</span>
+          <span className="hud mt-2 block text-white/70">{piece.client}</span>
+        </p>
+        <button ref={closeButton} type="button" data-cursor="Close" className="hud flex h-11 shrink-0 items-center gap-3 rounded-full border border-white/30 pl-4 pr-3 text-white transition-colors hover:border-white">
+          Close <X aria-hidden size={18} strokeWidth={1.4} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function DesignWork() {
+  const root = useRef<HTMLElement>(null);
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
+  const [opened, setOpened] = useState<Opened | null>(null);
+  const closeLightbox = useCallback(() => setOpened(null), []);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MQ.motion, () => {
+        const head = SplitText.create("[data-design-line]", { type: "lines", mask: "lines", linesClass: "split-mask" });
+        gsap.from(head.lines, { yPercent: 110, duration: 1.3, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: "[data-design-head]", start: "top 78%" } });
+        gsap.utils.toArray<HTMLElement>("[data-design-tile]").forEach((tile, i) => {
+          // opacity belongs to the filter below; the reveal only moves and scales
+          gsap.from(tile, { y: 70, scale: 0.96, duration: 1.2, delay: (i % 3) * 0.08, ease: "expo.out", scrollTrigger: { trigger: tile, start: "top 92%" } });
+        });
+        gsap.utils.toArray<HTMLElement>("[data-fb-reveal]").forEach((el, i) => {
+          gsap.from(el, { y: 60, opacity: 0, duration: 1.2, delay: i * 0.06, ease: "expo.out", scrollTrigger: { trigger: "[data-fresh-basket]", start: "top 75%" } });
+        });
+        return () => head.revert();
+      });
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
+  // filtering dims the rest instead of reflowing, so nothing jumps
+  useGSAP(
+    () => {
+      gsap.utils.toArray<HTMLElement>("[data-design-tile]").forEach((tile) => {
+        const on = filter === "All" || tile.dataset.category === filter;
+        gsap.to(tile, { opacity: on ? 1 : 0.15, filter: on ? "grayscale(0)" : "grayscale(1)", duration: 0.5, ease: "power2.out" });
+      });
+    },
+    { scope: root, dependencies: [filter] },
+  );
+
+  return (
+    <section ref={root} id={chapter.id} data-chapter={chapter.index} aria-labelledby="design-title" className="relative border-t border-line bg-bg-2">
+      <div className="px-[clamp(1rem,4vw,3rem)] pb-[12svh] pt-[16svh]">
+        <header data-design-head className="grid gap-10 lg:grid-cols-4">
+          <p className="hud text-ink">
+            ({chapter.number}) {chapter.title}
+          </p>
+          <h2 id="design-title" className="heading text-ink lg:col-span-2">
+            <span data-design-line className="block">
+              Design that
+            </span>
+            <span data-design-line className="block text-accent">
+              gets noticed
+            </span>
+          </h2>
+          <p className="desc self-end">Clean, purposeful visual work: UI/UX, branding, posters and layouts, using Figma, Canva, Affinity Designer and Adobe Photoshop.</p>
+        </header>
+
+        <div role="group" aria-label="Filter designs" className="mt-12 flex flex-wrap gap-2">
+          {FILTERS.map((f) => (
+            <button
+              key={f}
+              type="button"
+              aria-pressed={filter === f}
+              onClick={() => setFilter(f)}
+              className={`hud rounded-full border px-4 py-2 transition-colors duration-300 ${filter === f ? "border-accent bg-accent text-on-accent" : "border-line text-ink-2 hover:border-ink-2 hover:text-ink"}`}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+
+        <ul className="relative mt-10 columns-1 gap-5 sm:columns-2 lg:columns-3 [&>li]:mb-5">
+          {DESIGN_WORK.map((piece, i) => (
+            <li key={piece.title} data-design-tile data-category={piece.category} className="group relative break-inside-avoid overflow-hidden rounded-2xl border border-line">
+              <RevealPrint
+                src={piece.image}
+                sizes="(min-width: 1024px) 31vw, (min-width: 640px) 47vw, 92vw"
+                width={piece.width}
+                height={piece.height}
+                index={i}
+                sweepDelay={(i % 3) * 0.25}
+                label={`View ${piece.title}, ${piece.client}`}
+                cursor="View"
+                numberClass="text-[34cqw]"
+                className="relative block w-full"
+                onActivate={(tile) => setOpened({ piece, tile, frame: tile.firstElementChild as HTMLElement })}
+              >
+                <span className="pointer-events-none absolute inset-x-0 bottom-0 block bg-gradient-to-t from-black/90 via-black/50 to-transparent p-5 pt-16">
+                  <span className="subheading block text-white">{piece.title}</span>
+                  <span className="hud mt-2 block text-white/75">{piece.client}</span>
+                </span>
+              </RevealPrint>
+              {i === 4 && <Fragment id="well" className="right-3 top-3 text-white" />}
+            </li>
+          ))}
+        </ul>
+
+        {/* UI/UX case study */}
+        <article data-fresh-basket aria-labelledby="fb-title" className="mt-[12svh] grid gap-8 lg:grid-cols-[1fr_1fr_1fr]">
+          <div data-fb-reveal className="grid content-between gap-10 rounded-2xl border border-line bg-bg p-[clamp(1.25rem,2.5vw,2rem)]">
+            <div className="grid gap-4">
+              <p className="hud text-accent-ink">UI/UX · Figma prototype</p>
+              <h3 id="fb-title" className="subheading text-ink">
+                {FRESH_BASKET.title}
+              </h3>
+              <p className="desc">{FRESH_BASKET.summary}</p>
+            </div>
+            <Image src={FRESH_BASKET.logo.src} alt="Fresh Basket logo" width={FRESH_BASKET.logo.width} height={FRESH_BASKET.logo.height} className="w-[min(60%,13rem)]" />
+            <div aria-label="Colour palette" role="img" className="flex h-14 overflow-hidden rounded-lg">
+              {FRESH_BASKET.palette.map((c) => (
+                <span key={c} className="flex-1" style={{ background: c }} />
+              ))}
+            </div>
+          </div>
+          {[
+            { ...FRESH_BASKET.screens, label: "App screens", alt: "All Fresh Basket app screens laid out in Figma" },
+            { ...FRESH_BASKET.flow, label: "Prototype flow", alt: "Fresh Basket screens connected by prototype arrows in Figma" },
+          ].map((shot) => (
+            <figure key={shot.src} data-fb-reveal className="grid content-start gap-3">
+              <div className="overflow-hidden rounded-2xl border border-line bg-black">
+                <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes="(min-width: 1024px) 31vw, 92vw" className="block h-auto w-full" />
+              </div>
+              <figcaption className="hud text-ink-2">{shot.label}</figcaption>
+            </figure>
+          ))}
+        </article>
+      </div>
+
+      {opened && <Lightbox opened={opened} onClosed={closeLightbox} />}
+    </section>
+  );
+}

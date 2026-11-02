@@ -2,14 +2,14 @@
 
 import { useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { CHAPTERS, PROJECTS, type PlateKind } from "@/lib/content";
+import { chapterById, HACKATHONS, PROJECTS, type PlateKind } from "@/lib/content";
 import { scrollToTarget, useLenis } from "@/components/chrome/SmoothScroll";
 import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { Plate } from "@/components/art/Plate";
 import { Fragment } from "@/components/ui/Fragment";
 import { CaseStudy } from "./CaseStudy";
 
-const chapter = CHAPTERS[3];
+const chapter = chapterById("projects");
 
 /** plates scattered through depth around the work title; depth staggers when each flies past */
 const FLOATS: { kind: PlateKind; x: number; y: number; r: number; depth: number }[] = [
@@ -164,7 +164,7 @@ export function Experience() {
   );
 
   return (
-    <section ref={root} id={chapter.id} data-chapter={chapter.index} aria-labelledby="work-title" className="relative bg-navy text-white">
+    <section ref={root} id={chapter.id} data-chapter={chapter.index} aria-labelledby="work-title" className="relative bg-stage text-white">
       {/* intro: the title, with project plates floating through depth around it */}
       <div data-work-intro className="relative h-[200svh] overflow-x-clip">
         <div className="sticky top-0 grid h-svh w-full place-items-center overflow-hidden [perspective:900px]">
@@ -185,18 +185,18 @@ export function Experience() {
           </div>
           <div data-work-intro-title className="relative grid justify-items-center gap-5 px-6 text-center">
             <p className="hud text-white/70">
-              ({chapter.number}) Work
+              ({chapter.number}) {chapter.title}
             </p>
-            <h2 id="work-title" className="display text-mega leading-[0.84]">
-              Selected
+            <h2 id="work-title" className="heading">
+              Hackathons
               <br />
-              work
+              <span className="text-accent-2">&amp; projects</span>
             </h2>
-            <p className="hud text-white/70">( machine learning · data · vision · web )</p>
+            <p className="hud text-white/70">( built under pressure · shipped with care )</p>
             <button
               type="button"
               onClick={() => scrollToTarget(lenis, "[data-work-stage]", 1.6)}
-              className="hud mt-3 flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-white transition-transform hover:-translate-y-0.5"
+              className="hud mt-3 flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-on-accent transition-transform hover:-translate-y-0.5"
             >
               View all <ArrowRight aria-hidden size={14} />
             </button>
@@ -211,14 +211,16 @@ export function Experience() {
         >
           {/* intro panel */}
           <header className="flex w-[82vw] shrink-0 snap-start flex-col gap-8 sm:w-[60vw] lg:w-[30vw]">
-            <p className="hud text-white/60">{PROJECTS.length} projects</p>
-            <p className="display text-giant">
-              Five projects,
-              <br />
-              <span className="text-accent-2">five questions</span>
+            <p className="hud text-white/60">
+              {HACKATHONS.total} hackathons · {HACKATHONS.wins} wins · {HACKATHONS.finals} finals
             </p>
-            <p className="max-w-sm leading-relaxed text-white/70">
-              Each one started with a question I wanted answered. Open a project to see the problem, what I built, and
+            <p className="heading">
+              Weekends,
+              <br />
+              <span className="text-accent-2">well spent</span>
+            </p>
+            <p className="desc max-w-sm">
+              Hackathon builds against the clock and projects I kept polishing after. Open one to see the problem, what I built, and
               what I learned.
             </p>
             <p className="hud flex items-center gap-3 text-white/60 lg:motion-safe:hidden" aria-hidden>
@@ -238,20 +240,25 @@ export function Experience() {
               <div data-card-tilt className="relative will-change-transform [transform-style:preserve-3d]">
                 <div
                   data-card-frame
-                  className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-navy-2 shadow-2xl shadow-black/40 sm:aspect-[16/11] lg:aspect-auto lg:h-[60svh]"
+                  className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-stage-2 shadow-2xl shadow-black/40 sm:aspect-[16/11] lg:aspect-auto lg:h-[60svh]"
                 >
                   <div data-card-art className="absolute inset-0">
                     <div className="h-full w-full transition-transform duration-[1.4s] ease-[var(--ease-soft)] group-hover:scale-[1.06]">
                       <Plate kind={p.plate} distort />
                     </div>
                   </div>
-                  <span aria-hidden className="hud absolute left-4 top-4 rounded-full bg-navy/80 px-3 py-1.5 text-white backdrop-blur-sm">
-                    {p.number} · {p.type}
+                  <span aria-hidden className="hud absolute left-4 top-4 rounded-full bg-stage/80 px-3 py-1.5 text-white backdrop-blur-sm">
+                    {p.kind} · {p.type}
                   </span>
+                  {p.result && (
+                    <span className="hud absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-[#f2c14e] px-3 py-1.5 text-[#1a1404]">
+                      <span aria-hidden>★</span> {p.result}
+                    </span>
+                  )}
                 </div>
 
                 <div className="relative mt-5 flex flex-col gap-2 px-1 [transform:translateZ(40px)] sm:flex-row sm:items-end sm:justify-between">
-                  <h3 data-card-title className="display text-title">
+                  <h3 data-card-title className="subheading">
                     {p.title.split(" ").map((w, wi) => (
                       <span key={wi} className="inline-block overflow-hidden pb-[0.06em] align-bottom">
                         <span className="inline-block">{w}&nbsp;</span>
@@ -262,7 +269,7 @@ export function Experience() {
                     {p.stack} · {p.year}
                   </p>
                 </div>
-                <p className="mt-1 max-w-md px-1 text-[0.95rem] leading-relaxed text-white/70">{p.summary}</p>
+                <p className="desc mt-1 max-w-md px-1">{p.summary}</p>
               </div>
 
               <button
@@ -275,7 +282,7 @@ export function Experience() {
                 }}
                 className="absolute inset-0 z-10"
               >
-                <span className="hud absolute right-3 top-3 flex items-center gap-2 rounded-full bg-white px-3 py-2 text-navy opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-within:opacity-100">
+                <span className="hud absolute right-3 top-3 flex items-center gap-2 rounded-full bg-white px-3 py-2 text-stage opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-within:opacity-100">
                   Open project <ArrowUpRight aria-hidden size={14} />
                 </span>
               </button>
@@ -284,8 +291,8 @@ export function Experience() {
 
           {/* end panel */}
           <div className="relative flex w-[70vw] shrink-0 snap-center flex-col items-start gap-6 sm:w-[40vw] lg:w-[24vw]">
-            <p className="display text-title text-white/80">That&rsquo;s the work. Next, how it gets made.</p>
-            <p className="hud text-white/60">Next — How I work</p>
+            <p className="subheading text-white/80">That&rsquo;s the code. Next, the client work.</p>
+            <p className="hud text-white/60">Next — Web freelancing</p>
             <div className="relative h-16 w-16">
               <Fragment id="plate" className="left-0 top-0 text-white" />
             </div>

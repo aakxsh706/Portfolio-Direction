@@ -7,7 +7,7 @@ import { gsap, prefersReducedMotion } from "@/lib/motion";
 
 /**
  * A small discoverable bit hidden in the scenery. Collecting it updates
- * the HUD counter; finding all five unlocks a note in the final chapter.
+ * the HUD counter; finding them all unlocks a note in the contact brief.
  */
 export function Fragment({ id, className = "" }: { id: FragmentId; className?: string }) {
   const found = useJourney((s) => s.fragments.includes(id));

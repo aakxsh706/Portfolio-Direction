@@ -12,10 +12,10 @@ export const SCREEN_H = 240;
 export type ScreenState = "gate" | "boot" | "ready";
 
 const CREAM = "#efe6d2";
-const BLUE = "#8fc2ff";
-const STEEL = "#6f9fc0";
-const BG_TOP = "#0b1a33";
-const BG_BOTTOM = "#060d1c";
+const CORAL = "#f4c04d";
+const STEEL = "#b8904f";
+const BG_TOP = "#33261a";
+const BG_BOTTOM = "#120d08";
 
 const CHIP = { x: 92, y: 88 };
 const SOCKET = { x: 200, y: 88 };
@@ -23,9 +23,9 @@ const PLUG_HOME = { x: 92, y: 150 };
 
 const BOOT_LINES = [
   "> CABLE CONNECTED",
-  "> LOADING NEURAL CORE ...... OK",
-  "> CALIBRATING CURIOSITY .... OK",
-  "> TRAINING ON QUESTIONS .... OK",
+  "> LOADING CODE ............. OK",
+  "> LOADING DESIGN ........... OK",
+  "> LOADING VIDEO ............ OK",
 ];
 export const BOOT_SECONDS = 3.4;
 
@@ -84,9 +84,9 @@ export function createScreen(fontFamily: string) {
       line(CHIP.x + 24, CHIP.y + o, CHIP.x + 30, CHIP.y + o);
       line(CHIP.x + o, CHIP.y - 30, CHIP.x + o, CHIP.y - 24);
     }
-    g.fillStyle = "#1d3a66";
+    g.fillStyle = "#4d3418";
     g.fillRect(CHIP.x - 18, CHIP.y - 18, 37, 37);
-    text("AI", CHIP.x + 1, CHIP.y + 1, 26, "center", BLUE);
+    text("</>", CHIP.x + 1, CHIP.y + 1, 22, "center", CORAL);
   };
 
   const network = () => {
@@ -123,13 +123,13 @@ export function createScreen(fontFamily: string) {
   const plugShape = (blinkOn: boolean) => {
     g.fillStyle = CREAM;
     g.fillRect(plug.x - 12, plug.y - 8, 20, 16);
-    g.fillStyle = BLUE;
+    g.fillStyle = CORAL;
     g.fillRect(plug.x - 10, plug.y - 6, 16, 12);
     g.fillStyle = CREAM;
     g.fillRect(plug.x + 8, plug.y - 4, 6, 3);
     g.fillRect(plug.x + 8, plug.y + 1, 6, 3);
     if (blinkOn) {
-      g.fillStyle = BLUE;
+      g.fillStyle = CORAL;
       rect(plug.x - 18, plug.y - 14, 36, 28);
     }
   };
@@ -148,7 +148,7 @@ export function createScreen(fontFamily: string) {
     cable();
     plugShape(Math.floor(t * 2) % 2 === 0);
     text("DRAG THE CABLE", SCREEN_W / 2, 178, 36);
-    text("TO WAKE THE AI", SCREEN_W / 2, 204, 24, "center", "#b9c9de");
+    text("TO SWITCH IT ON", SCREEN_W / 2, 204, 24, "center", "#e0d0b4");
   };
 
   const drawBoot = (elapsed: number) => {
@@ -158,12 +158,12 @@ export function createScreen(fontFamily: string) {
     BOOT_LINES.forEach((l, i) => {
       const shown = l.slice(0, Math.max(0, chars - used));
       used += l.length + 4;
-      if (shown) text(shown, 22, 34 + i * 20, 20, "left", i === 0 ? BLUE : CREAM);
+      if (shown) text(shown, 22, 34 + i * 20, 20, "left", i === 0 ? CORAL : CREAM);
     });
     const p = Math.min(1, elapsed / (BOOT_SECONDS - 0.6));
     g.fillStyle = STEEL;
     rect(22, 128, 276, 12);
-    g.fillStyle = BLUE;
+    g.fillStyle = CORAL;
     g.fillRect(26, 132, Math.round((268 * p) / 4) * 4, 5);
     if (elapsed > BOOT_SECONDS - 0.8) text("HELLO, WORLD.", SCREEN_W / 2, 180, 40);
   };
@@ -171,8 +171,8 @@ export function createScreen(fontFamily: string) {
   const drawReady = (t: number) => {
     background();
     text("HELLO, WORLD.", SCREEN_W / 2, 104, 44);
-    text("A STORY ABOUT LEARNING MACHINES", SCREEN_W / 2, 138, 18, "center", "#b9c9de");
-    if (Math.floor(t * 1.6) % 2 === 0) text("SCROLL TO ENTER  v", SCREEN_W / 2, 186, 22, "center", BLUE);
+    text("A STORY ABOUT MAKING THINGS", SCREEN_W / 2, 138, 18, "center", "#e0d0b4");
+    if (Math.floor(t * 1.6) % 2 === 0) text("SCROLL TO ENTER  v", SCREEN_W / 2, 186, 22, "center", CORAL);
   };
 
   return {

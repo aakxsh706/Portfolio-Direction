@@ -5,10 +5,10 @@ export const PROFILE = {
   name: "Aakash A",
   first: "Aakash",
   role: "B.Tech Artificial Intelligence & Data Science",
-  short: "AI & Data Science",
+  short: "Developer · Designer · Editor",
   year: "Pre-final year",
-  college: "Your college", // TODO
-  email: "you@example.com", // TODO
+  college: "Rajalakshmi Engineering College",
+  email: "aakxsh706@gmail.com",
   location: "India",
   timeZone: "Asia/Kolkata",
 };
@@ -24,12 +24,16 @@ export type Chapter = {
 
 export const CHAPTERS: Chapter[] = [
   { id: "story", index: 0, number: "00", nav: "Story", title: "The story", blurb: "It all started with a question." },
-  { id: "about", index: 1, number: "01", nav: "About", title: "About me", blurb: "Curious first, technical second." },
-  { id: "numbers", index: 2, number: "02", nav: "Numbers", title: "In numbers", blurb: "Small numbers, honestly counted." },
-  { id: "work", index: 3, number: "03", nav: "Work", title: "Selected work", blurb: "Five projects, five training runs." },
-  { id: "approach", index: 4, number: "04", nav: "Approach", title: "How I work", blurb: "Input a question, output something that runs." },
-  { id: "contact", index: 5, number: "05", nav: "Contact", title: "Contact", blurb: "The program ends here. A connection begins." },
+  { id: "about", index: 1, number: "01", nav: "About", title: "About me", blurb: "Developer, designer and editor, still a student." },
+  { id: "projects", index: 2, number: "02", nav: "Projects", title: "Hackathons & projects", blurb: "Built under pressure, shipped with care." },
+  { id: "web", index: 3, number: "03", nav: "Web", title: "Web · freelance", blurb: "Websites for real clients." },
+  { id: "design", index: 4, number: "04", nav: "Design", title: "Graphic design", blurb: "Design that gets noticed." },
+  { id: "video", index: 5, number: "05", nav: "Video", title: "Video editing", blurb: "Edits that keep people watching." },
+  { id: "skills", index: 6, number: "06", nav: "Skills", title: "Skills", blurb: "The tools behind the work." },
+  { id: "contact", index: 7, number: "07", nav: "Contact", title: "Contact", blurb: "Have something in mind? Let's make it." },
 ];
+
+export const chapterById = (id: string) => CHAPTERS.find((c) => c.id === id)!;
 
 /**
  * The opening film. Screen lines play on the old monitor; titles appear above
@@ -38,46 +42,43 @@ export const CHAPTERS: Chapter[] = [
  */
 export const STORY = {
   screen: [
-    { tag: "It all started", text: "with a question" },
-    { tag: "A simple one", text: "how does a machine learn?" },
+    { tag: "It all started", text: "with a blank screen" },
+    { tag: "And one question", text: "what can I make?" },
   ],
   titles: [
-    { kicker: "And a curiosity about", text: "machines that learn" },
-    { kicker: "Years later", text: "the tools caught up" },
+    { kicker: "And a curiosity about", text: "how things are made" },
+    { kicker: "Years later", text: "the hobby became a craft" },
   ],
   /** captions over the flight through the digital world, after the desktop */
   inside: [
-    { tag: "First", text: "data became patterns" },
-    { tag: "Then", text: "patterns became models" },
-    { tag: "Now", text: "models become things people use" },
+    { tag: "First", text: "code became websites" },
+    { tag: "Then", text: "pixels became brands" },
+    { tag: "Now", text: "frames became stories" },
   ],
+  /** the closing title card, styled as a film credit */
+  card: { kicker: "Written, designed and edited by", name: "Aakash", sub: "Now showing: my work" },
   os: {
-    update: { path: "hello_ai/update", label: "Installing", file: "curiosity_v2.exe" },
+    update: { path: "hello_world/update", label: "Installing", file: "skills_2026.pkg" },
   },
 };
 
 export const ABOUT = {
-  kicker: "AI & data science student · India",
-  headline: ["Hi,", "I'm Aakash —", "AI builder"],
+  kicker: "B.Tech AI & Data Science · Rajalakshmi Engineering College",
+  headline: ["Hi,", "I'm Aakash —", "I build & design"],
   /** words wrapped in [brackets] are highlighted */
   intro:
-    "I build [machine learning models], [data pipelines], [computer vision] and the [web apps] around them. Not demos for show — systems that answer real questions.",
+    "I'm a B.Tech AI & Data Science student who builds [AI projects] at hackathons, [websites] for clients, [graphic designs] for brands and [video edits] that keep people watching. Different tools, one habit: make it work, then make it beautiful.",
+  // TODO: your real numbers
   stats: [
     { value: "2+", label: "Years of B.Tech", sub: "Since 2024" },
-    { value: "05", label: "Projects shipped", sub: "And counting" }, // TODO
+    { value: "05", label: "Hackathons", sub: "3 wins · 2 finals" },
+    { value: "10+", label: "Freelance clients", sub: "Web · design · video" },
+    { value: "20+", label: "Projects shipped", sub: "Code to final cut" },
   ],
-  statement: ["Not models", "for show —", "AI that", "works"],
+  /** film subtitles that cycle under the portrait */
+  subtitles: ["Hi, I'm Aakash.", "I write the code.", "I design the look.", "I cut the film."],
+  statement: ["I don't pick", "one craft —", "I make them", "work together"],
 };
-
-// TODO: replace with your real numbers.
-export const NUMBERS = [
-  { value: "05", label: "Projects" },
-  { value: "12", label: "Models trained" },
-  { value: "03", label: "Hackathons" },
-  { value: "08", label: "Certifications" },
-  { value: "1k+", label: "Hours of code" },
-  { value: "40+", label: "Papers read" },
-];
 
 export type PlateKind = "network" | "scatter" | "vision" | "browser" | "chip" | "prompt" | "histogram" | "layers" | "loss";
 
@@ -85,6 +86,9 @@ export type Project = {
   slug: string;
   number: string;
   title: string;
+  kind: "Hackathon" | "Project";
+  /** a hackathon's outcome, shown as a badge */
+  result?: string;
   stack: string;
   year: string;
   type: string;
@@ -94,7 +98,10 @@ export type Project = {
   facts: { label: string; value: string }[];
 };
 
-// TODO: replace these five samples with your real projects (title, stack, year, story, links).
+/** The record shown in the section intro. */
+export const HACKATHONS = { total: 5, wins: 3, finals: 2 };
+
+// TODO: the results are real; replace the names, stack, year and story with each hackathon's details.
 const SAMPLE_STORY = [
   "Sample text. Describe the problem: who had it, and why it mattered to you.",
   "Then what you built, what you tried that didn't work, and what the result was. Numbers help.",
@@ -106,73 +113,114 @@ const SAMPLE_FACTS = [
 ];
 
 export const PROJECTS: Project[] = [
-  { slug: "project-one", number: "01", title: "Project One", stack: "Sample project", year: "2026", type: "Machine learning", plate: "network", summary: "One sentence on what it does and who it is for.", story: SAMPLE_STORY, facts: SAMPLE_FACTS },
-  { slug: "project-two", number: "02", title: "Project Two", stack: "Sample project", year: "2026", type: "Data analysis", plate: "scatter", summary: "One sentence on what it does and who it is for.", story: SAMPLE_STORY, facts: SAMPLE_FACTS },
-  { slug: "project-three", number: "03", title: "Project Three", stack: "Sample project", year: "2025", type: "Computer vision", plate: "vision", summary: "One sentence on what it does and who it is for.", story: SAMPLE_STORY, facts: SAMPLE_FACTS },
-  { slug: "project-four", number: "04", title: "Project Four", stack: "Sample project", year: "2025", type: "Web app", plate: "browser", summary: "One sentence on what it does and who it is for.", story: SAMPLE_STORY, facts: SAMPLE_FACTS },
-  { slug: "project-five", number: "05", title: "Project Five", stack: "Sample project", year: "2025", type: "Hackathon", plate: "chip", summary: "One sentence on what it does and who it is for.", story: SAMPLE_STORY, facts: SAMPLE_FACTS },
+  { slug: "hackathon-one", number: "01", title: "Hackathon One", kind: "Hackathon", result: "Winner", stack: "Sample build", year: "2026", type: "Machine learning", plate: "network", summary: "One sentence on the problem you solved and who it helps.", story: SAMPLE_STORY, facts: SAMPLE_FACTS },
+  { slug: "hackathon-two", number: "02", title: "Hackathon Two", kind: "Hackathon", result: "Winner", stack: "Sample build", year: "2026", type: "Computer vision", plate: "vision", summary: "One sentence on the problem you solved and who it helps.", story: SAMPLE_STORY, facts: SAMPLE_FACTS },
+  { slug: "hackathon-three", number: "03", title: "Hackathon Three", kind: "Hackathon", result: "Winner", stack: "Sample build", year: "2026", type: "Data analysis", plate: "scatter", summary: "One sentence on the problem you solved and who it helps.", story: SAMPLE_STORY, facts: SAMPLE_FACTS },
+  { slug: "hackathon-four", number: "04", title: "Hackathon Four", kind: "Hackathon", result: "Finalist", stack: "Sample build", year: "2026", type: "Web app", plate: "browser", summary: "One sentence on the problem you solved and who it helps.", story: SAMPLE_STORY, facts: SAMPLE_FACTS },
+  { slug: "hackathon-five", number: "05", title: "Hackathon Five", kind: "Hackathon", result: "Finalist", stack: "Sample build", year: "2026", type: "AI tool", plate: "chip", summary: "One sentence on the problem you solved and who it helps.", story: SAMPLE_STORY, facts: SAMPLE_FACTS },
 ];
 
-export const PRINCIPLES: { number: string; title: string; plate: PlateKind; text: string }[] = [
-  {
-    number: "01",
-    title: "Ask",
-    plate: "prompt",
-    text: "I start with the question, not the model. Who is this for, what do they need to know, and what would a good answer look like?",
-  },
-  {
-    number: "02",
-    title: "Explore",
-    plate: "histogram",
-    text: "Then I look hard at the data before touching it: what's missing, what's skewed, what surprises me.",
-  },
-  {
-    number: "03",
-    title: "Build",
-    plate: "layers",
-    text: "I build the simplest thing that works, measure it honestly, and only then make it clever.",
-  },
-  {
-    number: "04",
-    title: "Keep learning",
-    plate: "loss",
-    text: "Every project leaves something I didn't know yet. That's the part I go after next.",
-  },
+/** Websites built for clients. TODO: real clients, links and (optionally) screenshots in /public/work/web/. */
+export type WebProject = { client: string; domain: string; type: string; year: string; stack: string; url: string; accent: string; image?: string };
+export const WEB_WORK: WebProject[] = [
+  { client: "Client One", domain: "clientone.com", type: "Business website", year: "2026", stack: "Next.js · Tailwind", url: "#", accent: "#f4c04d" },
+  { client: "Client Two", domain: "clienttwo.in", type: "Restaurant site", year: "2026", stack: "React · GSAP", url: "#", accent: "#f2994a" },
+  { client: "Client Three", domain: "clientthree.co", type: "Portfolio", year: "2025", stack: "Next.js · Three.js", url: "#", accent: "#34d399" },
+  { client: "Client Four", domain: "clientfour.store", type: "E-commerce", year: "2025", stack: "Shopify · custom theme", url: "#", accent: "#e8579a" },
+];
+export const WEB_SERVICES = ["Landing pages", "Business sites", "Portfolios", "E-commerce", "Redesigns", "Speed & SEO"];
+
+/** Graphic design pieces, in /public/work/design/. Personal pieces are labelled as concept work. */
+export type DesignCategory = "Poster" | "Advertisement";
+export type DesignPiece = {
+  title: string;
+  /** who it was for, or what kind of personal piece it is */
+  client: string;
+  category: DesignCategory;
+  image: string;
+  width: number;
+  height: number;
+};
+export const DESIGN_WORK: DesignPiece[] = [
+  { title: "Cry For Me", client: "Music poster · concept", category: "Poster", image: "/work/design/weeknd.webp", width: 1260, height: 1400 },
+  { title: "AirPods Pro", client: "Product ad · concept", category: "Advertisement", image: "/work/design/airpods.webp", width: 990, height: 1400 },
+  { title: "Isai Puyal", client: "A. R. Rahman tribute · concept", category: "Poster", image: "/work/design/rahman.webp", width: 745, height: 1053 },
+  { title: "Spirit of GS", client: "BMW Motorrad ad · concept", category: "Advertisement", image: "/work/design/bmw.webp", width: 990, height: 1400 },
+  { title: "Men in Love", client: "Film poster · concept", category: "Poster", image: "/work/design/men.webp", width: 745, height: 1053 },
+  { title: "Red Bull Racing", client: "Motorsport poster · concept", category: "Poster", image: "/work/design/f1.webp", width: 745, height: 1053 },
 ];
 
-// TODO: add internships, hackathons, certifications and awards with their real years.
-export const TIMELINE = [
-  { year: "2024", text: "Started B.Tech in Artificial Intelligence & Data Science." },
-  { year: "20XX", text: "Placeholder: first project, course or certification." },
-  { year: "20XX", text: "Placeholder: hackathon, competition or club." },
-  { year: "20XX", text: "Placeholder: internship or research work." },
-  { year: "2026", text: "Pre-final year. Building this portfolio." },
-  { year: "2028", text: "Expected graduation." },
+/** The UI/UX case study. */
+export const FRESH_BASKET = {
+  title: "Fresh Basket",
+  summary: "A prototype for a sample grocery app, designed in Figma: the brand, the colour palette, every screen and the flow that connects them.",
+  palette: ["#e3d5b4", "#c6d9a6", "#a4b57d", "#4c6a4c"],
+  logo: { src: "/work/design/fresh-basket-logo.webp", width: 362, height: 364 },
+  screens: { src: "/work/design/fresh-basket-screens.webp", width: 843, height: 1186 },
+  flow: { src: "/work/design/fresh-basket-flow.webp", width: 625, height: 827 },
+};
+
+/** Video edits, hosted on YouTube. */
+export type VideoEdit = { id: string; title: string; tag: string; summary: string; vertical: boolean; hue: number };
+export const VIDEOS: VideoEdit[] = [
+  {
+    id: "SEXgMxCMpc4",
+    title: "Fashion reel for club",
+    tag: "Fashion · Editorial",
+    summary: "A high-energy fashion reel capturing the energy and elegance of a club runway, combining dynamic cuts, mood lighting and rhythmic pacing to bring the collection to life.",
+    vertical: false,
+    hue: 38,
+  },
+  {
+    id: "uYMLtgasgkg",
+    title: "Brand ad reel",
+    tag: "Commercial · Branding",
+    summary: "A polished brand reel with clean transitions and precise colour work.",
+    vertical: true,
+    hue: 28,
+  },
+  {
+    id: "rFrAAktHA58",
+    title: "Cultural storytelling",
+    tag: "Documentary · Culture",
+    summary: "A cinematic short about cultural moments and human emotion.",
+    vertical: true,
+    hue: 20,
+  },
+];
+export const INSTAGRAM = { handle: "@a2kash.7", href: "https://instagram.com/a2kash.7" };
+
+/** Tools, grouped by craft. TODO: trim or add to match what you really use. */
+export const SKILLS: { title: string; note: string; tools: string[] }[] = [
+  { title: "AI & data", note: "Models, analysis, the hackathon work", tools: ["Python", "PyTorch", "scikit-learn", "Pandas", "NumPy", "OpenCV", "SQL"] },
+  { title: "Web", note: "Client sites and product builds", tools: ["Next.js", "React", "TypeScript", "Tailwind CSS", "GSAP", "Three.js", "Node.js"] },
+  { title: "Design", note: "UI/UX, branding, visual storytelling", tools: ["Figma", "Canva", "Affinity Designer", "Adobe Photoshop", "UI/UX", "Branding", "Layout"] },
+  { title: "Video", note: "Cinematic stories and brand reels", tools: ["Cinematic editing", "Colour grading", "Storytelling", "AI video", "Motion graphics", "Brand reels"] },
 ];
 
-// TODO: point these at your real profiles and résumé.
+/** What a visitor can ask for in the contact brief. */
+export const NEEDS = ["Website", "Graphic design", "Video edit", "AI project", "Internship"];
+
 export const LINKS = [
-  { label: "Email", detail: "you@example.com", href: "mailto:you@example.com" },
-  { label: "GitHub", detail: "github.com/your-handle", href: "https://github.com/" },
-  { label: "LinkedIn", detail: "linkedin.com/in/your-handle", href: "https://www.linkedin.com/" },
-  { label: "Résumé", detail: "PDF, one page", href: "#" },
+  { label: "Email", detail: "aakxsh706@gmail.com", href: "mailto:aakxsh706@gmail.com" },
+  { label: "GitHub", detail: "github.com/aakxsh706", href: "https://github.com/aakxsh706?tab=repositories" },
+  { label: "Instagram", detail: INSTAGRAM.handle, href: INSTAGRAM.href },
+  { label: "Phone", detail: "+91 97898 30857", href: "tel:+919789830857" },
 ];
 
-/** End credits in the footer. TODO: swap in your real tools and college. */
+/** End credits in the footer. */
 export const CREDITS: [string, string][] = [
   ["Directed by", "Aakash A"],
-  ["Starring", "Python · PyTorch · TypeScript"],
-  ["Produced at", "Your college"],
-  ["Filmed in", "India"],
+  ["Starring", "Code · design · video"],
+  ["Now booking", "Freelance & internships"],
 ];
 
 /** Hidden bits the visitor can discover along the way. */
 export const FRAGMENTS = [
-  { id: "gate", where: "Story", hint: "Under the old monitor" },
   { id: "dune", where: "About", hint: "Tucked beside the introduction" },
-  { id: "well", where: "Numbers", hint: "Between the numbers" },
-  { id: "plate", where: "Work", hint: "Left behind after the last project" },
-  { id: "ink", where: "Approach", hint: "At the end of the timeline" },
+  { id: "plate", where: "Projects", hint: "Left behind after the last project" },
+  { id: "well", where: "Design", hint: "Hidden in the design grid" },
+  { id: "ink", where: "Video", hint: "On the editing timeline" },
 ] as const;
 
 export type FragmentId = (typeof FRAGMENTS)[number]["id"];

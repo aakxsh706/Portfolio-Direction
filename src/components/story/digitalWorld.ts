@@ -8,15 +8,15 @@ import * as THREE from "three";
  */
 
 const PALETTE = {
-  fog: new THREE.Color("#07101f"),
-  board: new THREE.Color("#0b1526"),
-  chip: new THREE.Color("#1a2741"),
-  grid: new THREE.Color("#27406e"),
-  core: new THREE.Color("#e3edff"),
-  light: new THREE.Color("#2f5be0"),
-  sky: new THREE.Color("#0b1530"),
-  ground: new THREE.Color("#070c18"),
-  accent: new THREE.Color("#6fb6ff"),
+  fog: new THREE.Color("#120d08"),
+  board: new THREE.Color("#1e150c"),
+  chip: new THREE.Color("#33261a"),
+  grid: new THREE.Color("#7b5733"),
+  core: new THREE.Color("#fff0cc"),
+  light: new THREE.Color("#b5772a"),
+  sky: new THREE.Color("#231a0f"),
+  ground: new THREE.Color("#0d0906"),
+  accent: new THREE.Color("#f4c04d"),
 };
 
 function gatewayGeometry() {

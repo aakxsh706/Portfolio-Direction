@@ -4,11 +4,10 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDown, BatteryMedium, Folder, Search, Settings, Volume2, Wifi } from "lucide-react";
 import { SoundToggle } from "@/components/ui/SoundToggle";
-import { CHAPTERS, PROFILE, STORY } from "@/lib/content";
+import { CHAPTERS, STORY } from "@/lib/content";
 import { useJourney } from "@/lib/journey";
 import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { sound } from "@/lib/sound";
-import { Fragment } from "@/components/ui/Fragment";
 import { scrollToTarget, useLenis } from "@/components/chrome/SmoothScroll";
 import { BEATS, type StoryControls } from "./StoryScene";
 
@@ -75,7 +74,7 @@ function Window({ path, tone, children, data }: { path: string; tone: string; ch
 }
 
 /**
- * The opening film. A cable to plug into an old monitor; the AI wakes and
+ * The opening film. A cable to plug into an old monitor; it switches on and
  * the camera pulls back into a lamp-lit room. Years pass in a cut: the CRT
  * switches off and the same desk is a modern night set. The camera enters
  * the new monitor: an update dialog, then a flash and a flight through
@@ -108,7 +107,7 @@ export function Story() {
   const onBooted = useCallback(() => setStage("ready"), []);
   const onFail = useCallback(() => setFailed(true), []);
 
-  // hold the page still until the AI is awake (or the visitor skips)
+  // hold the page still until the monitor is on (or the visitor skips)
   const locked = loaded && current !== "ready" && !failed;
   useEffect(() => {
     if (!lenis) return;
@@ -270,21 +269,23 @@ export function Story() {
 
           </div>
 
-          <div data-os-bar className="absolute inset-x-0 bottom-[7svh] flex h-14 items-center justify-center border-t border-white/10 bg-[#0a0f24]/75 px-6 backdrop-blur-xl">
-            <div className="flex items-center gap-6 text-white/90" aria-hidden>
+          {/* three columns, so the centred apps and the status tray can never overlap */}
+          <div data-os-bar className="absolute inset-x-0 bottom-[7svh] grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-4 border-t border-white/10 bg-[#0a0f24]/75 px-4 backdrop-blur-xl sm:px-6">
+            <span aria-hidden />
+            <div className="flex items-center gap-5 text-white/90 sm:gap-6" aria-hidden>
               <span className="display text-xl leading-[0.8]">
-                AI
+                AA
                 <br />
-                lab
+                os
               </span>
               <Search size={22} strokeWidth={1.8} />
               <Folder size={22} strokeWidth={1.8} className="text-[#f2c14e]" />
               <Settings size={22} strokeWidth={1.8} />
             </div>
-            <div className="absolute right-6 flex items-center gap-4 text-white/80" aria-hidden>
-              <Wifi size={18} />
-              <Volume2 size={18} />
-              <BatteryMedium size={18} />
+            <div className="flex items-center justify-end gap-4 text-white/80" aria-hidden>
+              <Wifi size={18} className="hidden md:block" />
+              <Volume2 size={18} className="hidden md:block" />
+              <BatteryMedium size={18} className="hidden md:block" />
               <span ref={clock} className="font-mono text-sm">
                 --:--
               </span>
@@ -296,9 +297,9 @@ export function Story() {
         <div className="pointer-events-none absolute inset-x-0 bottom-[14svh] flex justify-center px-6">
           {STORY.inside.map((c, i) => (
             <div key={c.text} data-cap={`inside-${i}`} className="invisible absolute bottom-0 grid max-w-[16ch] justify-items-start gap-3 motion-reduce:hidden">
-              <span className="relative rounded-full bg-[#4c7dff] px-4 py-1.5 text-[0.95rem] font-medium text-white">
+              <span className="relative rounded-full bg-[#f4c04d] px-4 py-1.5 text-[0.95rem] font-medium text-[#120d08]">
                 {c.tag}
-                <span aria-hidden className="absolute -bottom-1.5 right-4 size-3 rotate-45 bg-[#4c7dff]" />
+                <span aria-hidden className="absolute -bottom-1.5 right-4 size-3 rotate-45 bg-[#f4c04d]" />
               </span>
               <p className="display text-[clamp(2.6rem,6vw,5.5rem)] leading-[0.9] text-[#f3ead8]">{c.text}</p>
             </div>
@@ -330,17 +331,18 @@ export function Story() {
             Skip the story <ArrowDown aria-hidden size={14} strokeWidth={1.5} />
           </button>
         </div>
-        <Fragment id="gate" className="bottom-[8svh] left-[64%] text-white" />
 
         {/* cuts: darkness between eras, and on entering the screen */}
         <div data-story-dip aria-hidden className="pointer-events-none absolute inset-0 bg-black opacity-0" />
-        <div data-story-flash aria-hidden className="pointer-events-none absolute inset-0 bg-[#d6e4ff] opacity-0" />
+        <div data-story-flash aria-hidden className="pointer-events-none absolute inset-0 bg-[#fff0cc] opacity-0" />
 
         {/* closing title card, then fade to the page */}
         <div data-story-title className="pointer-events-none invisible absolute inset-0 grid place-content-center gap-5 text-center">
-          <p className="hud text-white/70">A portfolio by</p>
-          <h1 className="display text-[clamp(4rem,14vw,14rem)] leading-[0.85]">{PROFILE.name}</h1>
-          <p className="hud text-white/70">{PROFILE.role}</p>
+          {/* quiets the bright core behind the name so the type stays readable */}
+          <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_75%_70%_at_50%_50%,rgb(18_13_8/0.92)_0%,rgb(18_13_8/0.72)_60%,rgb(18_13_8/0.45)_100%)]" />
+          <p className="hud relative text-white">{STORY.card.kicker}</p>
+          <h1 className="display relative text-[clamp(4rem,14vw,14rem)] leading-[0.85] text-white">{STORY.card.name}</h1>
+          <p className="hud relative text-white">{STORY.card.sub}</p>
         </div>
         <div data-story-out aria-hidden className="pointer-events-none absolute inset-0 bg-bg opacity-0" />
       </div>
