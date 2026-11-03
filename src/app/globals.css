@@ -3,41 +3,41 @@
 /* ------------------------------------------------------------------
    OCHRE — design tokens
    One theme, at night: the opening story is a filmic dark room, and the
-   portfolio after it keeps the same darkness with a gold → ochre accent, graded like a sunset.
+   portfolio after it keeps the same darkness in cool slate greys, with pale buttons.
    Plate tokens (field, board, chip, wire, glow) light every illustration.
 ------------------------------------------------------------------- */
 
 :root {
   color-scheme: dark;
 
-  --bg: #120d08;
-  --bg-2: #1a130c;
-  --surface: #241a11;
-  --ink: #f8f0e3;
-  --ink-2: #b8a68f;
-  --accent: #f4c04d;
-  --accent-ink: #f4c04d;
-  --on-accent: #120d08; /* gold is light: text on it is dark */
-  --accent-2: #cd9845;
-  --line: #33261a;
-  --stage: #0d0906;
-  --stage-2: #241a11;
+  --bg: #0b0d10;
+  --bg-2: #171c22;
+  --surface: #171c22;
+  --ink: #e7eef5;
+  --ink-2: #9aa9b9; /* a tint of the slate: #5d6f82 itself is too dim for running text */
+  --accent: #5d6f82;
+  --accent-ink: #9aa9b9; /* the same tint, for small accent text */
+  --on-accent: #e7eef5;
+  --accent-2: #9aa9b9;
+  --line: #2a333d;
+  --stage: #0b0d10;
+  --stage-2: #171c22;
 
   --shadow: 0 0 0;
   --shadow-strength: 0.55;
   --grain-opacity: 0.06;
   --grain-blend: overlay;
 
-  --field-1: #1a130c;
-  --field-2: #2a1e13;
-  --glow: #7b5733;
-  --glow-core: #ffe7b0;
-  --board-1: #211810;
-  --board-2: #15100a;
-  --chip-1: #33261a;
-  --chip-2: #1a130c;
-  --wire: #7b5733;
-  --deep: #080503;
+  --field-1: #11151a;
+  --field-2: #171c22;
+  --glow: #5d6f82;
+  --glow-core: #e7eef5;
+  --board-1: #171c22;
+  --board-2: #0f1216;
+  --chip-1: #2a333d;
+  --chip-2: #171c22;
+  --wire: #5d6f82;
+  --deep: #07090b;
 }
 
 @theme inline {
@@ -174,11 +174,26 @@ html.lenis body {
   background: var(--line);
 }
 
-/* editorial column rules, drawn behind a section */
-.rules {
-  background-image: linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: calc(100% / 4) 100%;
-  background-position: -1px 0;
+/* slate light drifting slowly behind a section; the pattern repeats down tall sections */
+.ambient {
+  isolation: isolate;
+  overflow: clip;
+}
+.ambient::before {
+  content: "";
+  position: absolute;
+  inset: -6vh -6vw;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 32% at 18% 26%, rgb(93 111 130 / 0.2), transparent),
+    radial-gradient(34% 28% at 82% 72%, rgb(154 169 185 / 0.1), transparent);
+  background-size: 100% 150svh;
+  animation: ambient 26s ease-in-out infinite alternate;
+}
+@keyframes ambient {
+  from { transform: translate3d(-4vw, -3vh, 0); }
+  to { transform: translate3d(4vw, 3vh, 0); }
 }
 
 .lift {
@@ -195,7 +210,7 @@ html.lenis body {
 
 /* highlighted phrase inside running text */
 .mark {
-  border-bottom: 1.5px solid var(--accent);
+  background: linear-gradient(var(--accent), var(--accent)) left bottom / 100% 1.5px no-repeat;
   color: var(--ink);
   white-space: nowrap;
 }
@@ -263,6 +278,7 @@ html.lenis body {
 
 @media (prefers-reduced-motion: reduce) {
   .grain,
+  .ambient::before,
   .scroll-dot {
     animation: none;
   }

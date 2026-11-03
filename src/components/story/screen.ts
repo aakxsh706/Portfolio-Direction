@@ -12,10 +12,10 @@ export const SCREEN_H = 240;
 export type ScreenState = "gate" | "boot" | "ready";
 
 const CREAM = "#efe6d2";
-const CORAL = "#f4c04d";
-const STEEL = "#b8904f";
-const BG_TOP = "#33261a";
-const BG_BOTTOM = "#120d08";
+const CORAL = "#e7eef5";
+const STEEL = "#5d6f82";
+const BG_TOP = "#2a333d";
+const BG_BOTTOM = "#0b0d10";
 
 const CHIP = { x: 92, y: 88 };
 const SOCKET = { x: 200, y: 88 };
@@ -84,7 +84,7 @@ export function createScreen(fontFamily: string) {
       line(CHIP.x + 24, CHIP.y + o, CHIP.x + 30, CHIP.y + o);
       line(CHIP.x + o, CHIP.y - 30, CHIP.x + o, CHIP.y - 24);
     }
-    g.fillStyle = "#4d3418";
+    g.fillStyle = "#2a333d";
     g.fillRect(CHIP.x - 18, CHIP.y - 18, 37, 37);
     text("</>", CHIP.x + 1, CHIP.y + 1, 22, "center", CORAL);
   };
@@ -148,7 +148,7 @@ export function createScreen(fontFamily: string) {
     cable();
     plugShape(Math.floor(t * 2) % 2 === 0);
     text("DRAG THE CABLE", SCREEN_W / 2, 178, 36);
-    text("TO SWITCH IT ON", SCREEN_W / 2, 204, 24, "center", "#e0d0b4");
+    text("TO SWITCH IT ON", SCREEN_W / 2, 204, 24, "center", "#c5d0da");
   };
 
   const drawBoot = (elapsed: number) => {
@@ -171,7 +171,7 @@ export function createScreen(fontFamily: string) {
   const drawReady = (t: number) => {
     background();
     text("HELLO, WORLD.", SCREEN_W / 2, 104, 44);
-    text("A STORY ABOUT MAKING THINGS", SCREEN_W / 2, 138, 18, "center", "#e0d0b4");
+    text("A STORY ABOUT MAKING THINGS", SCREEN_W / 2, 138, 18, "center", "#c5d0da");
     if (Math.floor(t * 1.6) % 2 === 0) text("SCROLL TO ENTER  v", SCREEN_W / 2, 186, 22, "center", CORAL);
   };
 

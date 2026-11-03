@@ -25,6 +25,7 @@ export const MQ = {
   desktop: "(min-width: 1024px)",
   mobile: "(max-width: 1023px)",
   fine: "(pointer: fine)",
+  coarse: "(pointer: coarse)",
 } as const;
 
 export function prefersReducedMotion() {

@@ -5,12 +5,27 @@ import Image from "next/image";
 import { X } from "lucide-react";
 import { useLenis } from "@/components/chrome/SmoothScroll";
 import { chapterById, DESIGN_WORK, FRESH_BASKET, type DesignCategory, type DesignPiece } from "@/lib/content";
-import { gsap, MQ, prefersReducedMotion, SplitText, useGSAP } from "@/lib/motion";
+import { gsap, MQ, prefersReducedMotion, useGSAP } from "@/lib/motion";
+import { DepthIntro, type DepthFloat } from "@/components/ui/DepthIntro";
 import { Fragment } from "@/components/ui/Fragment";
 import { RevealPrint } from "@/components/ui/RevealPrint";
 
 const chapter = chapterById("design");
 const FILTERS: ("All" | DesignCategory)[] = ["All", "Poster", "Advertisement"];
+
+/** the real work scattered through depth around the design title */
+const FLOATS: DepthFloat[] = [...DESIGN_WORK.map((p) => ({ src: p.image, width: p.width, height: p.height })), FRESH_BASKET.screens, FRESH_BASKET.flow].map((art) => ({
+  key: art.src,
+  // they pass close to the camera, so they load larger than they start
+  node: (
+    // graded into the site's slate: shadows fall to the background, highlights rise to the ink
+    <div className="relative isolate bg-ink">
+      <Image src={art.src} alt="" width={art.width} height={art.height} sizes="(min-width: 1024px) 30vw, 60vw" className="block h-auto w-full contrast-[1.1] grayscale mix-blend-multiply" />
+      <div className="absolute inset-0 bg-accent opacity-45 mix-blend-color" />
+      <div className="absolute inset-0 bg-bg mix-blend-lighten" />
+    </div>
+  ),
+}));
 
 type Opened = { piece: DesignPiece; tile: HTMLElement; frame: HTMLElement };
 
@@ -127,8 +142,6 @@ export function DesignWork() {
     () => {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
-        const head = SplitText.create("[data-design-line]", { type: "lines", mask: "lines", linesClass: "split-mask" });
-        gsap.from(head.lines, { yPercent: 110, duration: 1.3, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: "[data-design-head]", start: "top 78%" } });
         gsap.utils.toArray<HTMLElement>("[data-design-tile]").forEach((tile, i) => {
           // opacity belongs to the filter below; the reveal only moves and scales
           gsap.from(tile, { y: 70, scale: 0.96, duration: 1.2, delay: (i % 3) * 0.08, ease: "expo.out", scrollTrigger: { trigger: tile, start: "top 92%" } });
@@ -136,7 +149,6 @@ export function DesignWork() {
         gsap.utils.toArray<HTMLElement>("[data-fb-reveal]").forEach((el, i) => {
           gsap.from(el, { y: 60, opacity: 0, duration: 1.2, delay: i * 0.06, ease: "expo.out", scrollTrigger: { trigger: "[data-fresh-basket]", start: "top 75%" } });
         });
-        return () => head.revert();
       });
       return () => mm.revert();
     },
@@ -156,21 +168,10 @@ export function DesignWork() {
 
   return (
     <section ref={root} id={chapter.id} data-chapter={chapter.index} aria-labelledby="design-title" className="relative border-t border-line bg-bg-2">
-      <div className="px-[clamp(1rem,4vw,3rem)] pb-[12svh] pt-[16svh]">
-        <header data-design-head className="grid gap-10 lg:grid-cols-4">
-          <p className="hud text-ink">
-            ({chapter.number}) {chapter.title}
-          </p>
-          <h2 id="design-title" className="heading text-ink lg:col-span-2">
-            <span data-design-line className="block">
-              Design that
-            </span>
-            <span data-design-line className="block text-accent">
-              gets noticed
-            </span>
-          </h2>
-          <p className="desc self-end">Clean, purposeful visual work: UI/UX, branding, posters and layouts, using Figma, Canva, Affinity Designer and Adobe Photoshop.</p>
-        </header>
+      <DepthIntro label={`(${chapter.number}) ${chapter.title}`} titleId="design-title" lines={["Design that", "gets noticed"]} aside="posters · ads · UI/UX" target="[data-design-gallery]" floats={FLOATS} />
+
+      <div data-design-gallery className="border-t border-line px-[clamp(1rem,4vw,3rem)] pb-[12svh] pt-[16svh]">
+        <p className="desc max-w-[60ch]">Clean, purposeful visual work: UI/UX, branding, posters and layouts, using Figma, Canva, Affinity Designer and Adobe Photoshop.</p>
 
         <div role="group" aria-label="Filter designs" className="mt-12 flex flex-wrap gap-2">
           {FILTERS.map((f) => (
@@ -179,7 +180,7 @@ export function DesignWork() {
               type="button"
               aria-pressed={filter === f}
               onClick={() => setFilter(f)}
-              className={`hud rounded-full border px-4 py-2 transition-colors duration-300 ${filter === f ? "border-accent bg-accent text-on-accent" : "border-line text-ink-2 hover:border-ink-2 hover:text-ink"}`}
+              className={`hud rounded-full border px-4 py-2 transition-colors duration-300 ${filter === f ? "border-ink bg-ink text-bg" : "border-line text-ink-2 hover:border-ink-2 hover:text-ink"}`}
             >
               {f}
             </button>

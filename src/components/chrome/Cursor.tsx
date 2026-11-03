@@ -90,7 +90,7 @@ export function Cursor() {
       const core = orb.current!.firstElementChild as HTMLElement;
 
       // at rest the orb breathes
-      const pulse = gsap.to(core, { boxShadow: "0 0 26px 9px rgb(244 192 77 / 0.75)", duration: 1.4, ease: "sine.inOut", yoyo: true, repeat: -1 });
+      const pulse = gsap.to(core, { boxShadow: "0 0 26px 9px rgb(231 238 245 / 0.75)", duration: 1.4, ease: "sine.inOut", yoyo: true, repeat: -1 });
 
       // the comet tail: each dot eases toward the one ahead, so the chain curves behind the orb
       const dots = Array.from(trail.current!.children) as HTMLElement[];
@@ -169,7 +169,7 @@ export function Cursor() {
           s.className = "absolute left-0 top-0 block leading-none";
           s.style.color = i % 3 === 0 ? "#ffffff" : "var(--accent-2)";
           s.style.fontSize = `${8 + Math.random() * 8}px`;
-          s.style.textShadow = "0 0 8px rgb(244 192 77 / 0.9)";
+          s.style.textShadow = "0 0 8px rgb(231 238 245 / 0.9)";
           host.appendChild(s);
           const a = (i / 9) * Math.PI * 2 + Math.random() * 0.5;
           const d = 22 + Math.random() * 26;
@@ -224,13 +224,13 @@ export function Cursor() {
             <span
               key={i}
               className="absolute left-0 top-0 block rounded-full bg-[var(--accent-2)] will-change-transform"
-              style={{ width: 2 + k * 6, height: 2 + k * 6, opacity: 0.08 + k * 0.5, boxShadow: `0 0 ${4 + k * 8}px rgb(244 192 77 / ${0.2 + k * 0.4})` }}
+              style={{ width: 2 + k * 6, height: 2 + k * 6, opacity: 0.08 + k * 0.5, boxShadow: `0 0 ${4 + k * 8}px rgb(231 238 245 / ${0.2 + k * 0.4})` }}
             />
           );
         })}
       </div>
       <div ref={orb} className="invisible fixed left-0 top-0 will-change-transform">
-        <div className="size-[14px] rounded-full bg-[radial-gradient(circle_at_40%_35%,#ffffff_0%,#fff0cc_30%,var(--accent-2)_70%)] shadow-[0_0_16px_5px_rgb(244_192_77/0.55)]" />
+        <div className="size-[14px] rounded-full bg-[radial-gradient(circle_at_40%_35%,#ffffff_0%,#e7eef5_30%,var(--accent-2)_70%)] shadow-[0_0_16px_5px_rgb(231_238_245/0.55)]" />
       </div>
 
       {/* label tag: pixel style in the story, a glowing pill on the portfolio */}
@@ -241,7 +241,7 @@ export function Cursor() {
               {label}
             </span>
           ) : (
-            <span className="hud block whitespace-nowrap rounded-full border border-[var(--accent-2)]/40 bg-[#120d08]/70 px-2.5 py-1 text-[0.6rem] leading-none text-[#fff0cc] shadow-[0_0_14px_rgb(244_192_77/0.35)] backdrop-blur-sm">{label}</span>
+            <span className="hud block whitespace-nowrap rounded-full border border-[var(--accent-2)]/40 bg-[#0b0d10]/70 px-2.5 py-1 text-[0.6rem] leading-none text-[#e7eef5] shadow-[0_0_14px_rgb(231_238_245/0.35)] backdrop-blur-sm">{label}</span>
           ))}
       </div>
 

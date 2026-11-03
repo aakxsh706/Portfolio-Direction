@@ -70,7 +70,7 @@ export function Destination() {
     "w-full border-b border-white/35 bg-transparent py-3 text-lg text-white placeholder:text-white/50 focus:border-white focus:outline-none";
 
   return (
-    <section ref={root} id={chapter.id} data-chapter={chapter.index} aria-labelledby="contact-title" className="rules relative border-t border-line bg-bg">
+    <section ref={root} id={chapter.id} data-chapter={chapter.index} aria-labelledby="contact-title" className="ambient relative border-t border-line bg-bg">
       <div className="px-[clamp(1rem,4vw,3rem)] pb-[10svh] pt-[16svh]">
         <div className="mb-[6svh] flex flex-wrap items-baseline gap-x-[12vw] gap-y-2">
           <p className="hud text-ink">
@@ -98,10 +98,10 @@ export function Destination() {
                 target={l.href.startsWith("http") ? "_blank" : undefined}
                 rel="noreferrer"
                 data-cursor="Open"
-                className="group grid grid-cols-[2.5rem_1fr_auto] items-center gap-4 py-5 transition-colors hover:text-accent lg:grid-cols-4"
+                className="group grid grid-cols-[2.5rem_1fr_auto] items-center gap-4 py-5 transition-colors hover:text-ink lg:grid-cols-4"
               >
                 <span className="hud text-ink-2">{String(i + 1).padStart(2, "0")}</span>
-                <span className="subheading text-ink transition-colors group-hover:text-accent">{l.label}</span>
+                <span className="subheading text-ink transition-colors group-hover:text-ink">{l.label}</span>
                 <span className="desc hidden lg:block">{l.detail}</span>
                 <span className="flex justify-end">
                   <span className="grid size-11 place-items-center rounded-full border border-line transition-all duration-500 group-hover:border-accent group-hover:bg-accent group-hover:text-on-accent">
@@ -117,7 +117,7 @@ export function Destination() {
         {/* the brief: composes an email, nothing is sent from the page */}
         <form
           onSubmit={send}
-          className="mt-[12svh] grid gap-8 overflow-hidden rounded-3xl border border-line bg-[radial-gradient(70%_90%_at_100%_0%,rgb(205_152_69/0.24)_0%,transparent_70%),radial-gradient(60%_80%_at_0%_100%,rgb(244_192_77/0.08)_0%,transparent_70%),var(--surface)] p-[clamp(1.5rem,4vw,3.5rem)] text-white lg:grid-cols-2"
+          className="mt-[12svh] grid gap-8 overflow-hidden rounded-3xl border border-line bg-[radial-gradient(70%_90%_at_100%_0%,rgb(93_111_130/0.24)_0%,transparent_70%),radial-gradient(60%_80%_at_0%_100%,rgb(231_238_245/0.08)_0%,transparent_70%),var(--surface)] p-[clamp(1.5rem,4vw,3.5rem)] text-white lg:grid-cols-2"
         >
           <div className="grid content-start gap-4">
             <p className="hud text-white/80">The brief</p>
@@ -151,7 +151,7 @@ export function Destination() {
                       type="button"
                       aria-pressed={on}
                       onClick={() => setNeeds(on ? needs.filter((x) => x !== n) : [...needs, n])}
-                      className={`hud rounded-full border px-3 py-2 transition-colors duration-300 ${on ? "border-accent bg-accent text-on-accent" : "border-white/25 text-white/75 hover:border-white/60"}`}
+                      className={`hud rounded-full border px-3 py-2 transition-colors duration-300 ${on ? "border-ink bg-ink text-bg" : "border-white/25 text-white/75 hover:border-white/60"}`}
                     >
                       {n}
                     </button>
@@ -163,7 +163,7 @@ export function Destination() {
               <span className="hud text-white/80">The task</span>
               <textarea rows={3} className={`${field} resize-none`} value={brief.task} onChange={(e) => setBrief({ ...brief, task: e.target.value })} placeholder="What you need, and by when" />
             </label>
-            <button type="submit" data-cursor="Send" className="hud flex w-fit items-center gap-3 rounded-full bg-accent px-6 py-4 text-on-accent transition-transform hover:-translate-y-0.5">
+            <button type="submit" data-cursor="Send" className="hud flex w-fit items-center gap-3 rounded-full bg-ink px-6 py-4 text-bg transition-transform hover:-translate-y-0.5">
               Send the brief <ArrowRight aria-hidden size={15} />
             </button>
           </div>
@@ -177,7 +177,7 @@ export function Destination() {
             type="button"
             data-cursor="Replay"
             onClick={() => scrollToTarget(lenis, 0, 3)}
-            className="hud flex w-fit items-center gap-2 text-ink underline decoration-line underline-offset-4 transition-colors hover:text-accent"
+            className="hud flex w-fit items-center gap-2 text-ink underline decoration-line underline-offset-4 transition-colors hover:text-ink"
           >
             Watch the story again <RotateCcw aria-hidden size={13} />
           </button>

@@ -1,31 +1,29 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { chapterById, HACKATHONS, PROJECTS, type PlateKind } from "@/lib/content";
-import { scrollToTarget, useLenis } from "@/components/chrome/SmoothScroll";
 import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { Plate } from "@/components/art/Plate";
+import { DepthIntro, type DepthFloat } from "@/components/ui/DepthIntro";
 import { Fragment } from "@/components/ui/Fragment";
 import { CaseStudy } from "./CaseStudy";
 
 const chapter = chapterById("projects");
 
-/** plates scattered through depth around the work title; depth staggers when each flies past */
-const FLOATS: { kind: PlateKind; x: number; y: number; r: number; depth: number }[] = [
-  { kind: "network", x: 8, y: 12, r: -8, depth: 0 },
-  { kind: "scatter", x: 74, y: 8, r: 6, depth: 1 },
-  { kind: "vision", x: 82, y: 58, r: -5, depth: 2 },
-  { kind: "browser", x: 4, y: 62, r: 7, depth: 3 },
-  { kind: "chip", x: 40, y: 78, r: -3, depth: 4 },
-  { kind: "loss", x: 58, y: 18, r: 4, depth: 5 },
-  { kind: "histogram", x: 22, y: 36, r: -6, depth: 6 },
-  { kind: "layers", x: 66, y: 40, r: 8, depth: 7 },
-];
+/** project plates scattered through depth around the work title */
+const KINDS: PlateKind[] = ["network", "scatter", "vision", "browser", "chip", "loss", "histogram", "layers"];
+const FLOATS: DepthFloat[] = KINDS.map((kind) => ({
+  key: kind,
+  node: (
+    <div className="aspect-[4/5]">
+      <Plate kind={kind} />
+    </div>
+  ),
+}));
 
 export function Experience() {
   const root = useRef<HTMLElement>(null);
-  const lenis = useLenis();
   const [active, setActive] = useState(0);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [origin, setOrigin] = useState<HTMLElement | null>(null);
@@ -34,24 +32,8 @@ export function Experience() {
     () => {
       const mm = gsap.matchMedia();
 
-      // Intro: project plates scattered in depth fly past the title
+      // Vertical scroll drives the horizontal track, on phones too
       mm.add(MQ.motion, () => {
-        const stream = gsap.timeline({ scrollTrigger: { trigger: "[data-work-intro]", start: "top bottom", end: "bottom top", scrub: true } });
-        gsap.utils.toArray<HTMLElement>("[data-float]").forEach((el) => {
-          const at = Number(el.dataset.float) * 0.14;
-          stream
-            .fromTo(el, { z: -1800 }, { z: 650, duration: 1, ease: "none" }, at)
-            .fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "none" }, at);
-        });
-        gsap.fromTo(
-          "[data-work-intro-title]",
-          { scale: 0.86, opacity: 0.2 },
-          { scale: 1, opacity: 1, ease: "none", scrollTrigger: { trigger: "[data-work-intro]", start: "top bottom", end: "center center", scrub: true } },
-        );
-      });
-
-      // Desktop: vertical scroll drives the horizontal track
-      mm.add(`${MQ.desktop} and ${MQ.motion}`, () => {
         const track = root.current!.querySelector<HTMLElement>("[data-track]")!;
         const distance = () => track.scrollWidth - window.innerWidth;
 
@@ -165,49 +147,12 @@ export function Experience() {
 
   return (
     <section ref={root} id={chapter.id} data-chapter={chapter.index} aria-labelledby="work-title" className="relative bg-stage text-white">
-      {/* intro: the title, with project plates floating through depth around it */}
-      <div data-work-intro className="relative h-[200svh] overflow-x-clip">
-        <div className="sticky top-0 grid h-svh w-full place-items-center overflow-hidden [perspective:900px]">
-          <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_45%,color-mix(in_srgb,var(--accent)_30%,transparent)_0%,transparent_70%)]" />
-          <div aria-hidden className="absolute inset-0 [transform-style:preserve-3d]">
-            {FLOATS.map((f, i) => (
-              <div
-                key={i}
-                data-float={f.depth}
-                className="absolute w-[clamp(7rem,13vw,12rem)] overflow-hidden rounded-lg border border-white/10 shadow-2xl shadow-black/50 will-change-transform"
-                style={{ left: `${f.x}%`, top: `${f.y}%`, transform: `rotate(${f.r}deg)` }}
-              >
-                <div className="aspect-[4/5]">
-                  <Plate kind={f.kind} />
-                </div>
-              </div>
-            ))}
-          </div>
-          <div data-work-intro-title className="relative grid justify-items-center gap-5 px-6 text-center">
-            <p className="hud text-white/70">
-              ({chapter.number}) {chapter.title}
-            </p>
-            <h2 id="work-title" className="heading">
-              Hackathons
-              <br />
-              <span className="text-accent-2">&amp; projects</span>
-            </h2>
-            <p className="hud text-white/70">( built under pressure · shipped with care )</p>
-            <button
-              type="button"
-              onClick={() => scrollToTarget(lenis, "[data-work-stage]", 1.6)}
-              className="hud mt-3 flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-on-accent transition-transform hover:-translate-y-0.5"
-            >
-              View all <ArrowRight aria-hidden size={14} />
-            </button>
-          </div>
-        </div>
-      </div>
+      <DepthIntro label={`(${chapter.number}) ${chapter.title}`} titleId="work-title" lines={["Hackathons", "& projects"]} aside="built under pressure · shipped with care" target="[data-work-stage]" floats={FLOATS} />
 
-      <div data-work-stage className="relative flex min-h-svh flex-col justify-center overflow-hidden py-24 lg:motion-safe:h-svh lg:motion-safe:py-0">
+      <div data-work-stage className="relative flex min-h-svh flex-col justify-center overflow-hidden py-24 motion-safe:h-svh motion-safe:py-0">
         <div
           data-track
-          className="relative flex snap-x snap-mandatory items-center gap-[4vw] overflow-x-auto px-[clamp(1rem,4vw,3rem)] pb-6 [scrollbar-width:none] lg:motion-safe:w-max lg:motion-safe:snap-none lg:motion-safe:overflow-visible lg:motion-safe:pb-0 lg:motion-safe:pr-[12vw]"
+          className="relative flex snap-x snap-mandatory items-center gap-[4vw] overflow-x-auto px-[clamp(1rem,4vw,3rem)] pb-6 [scrollbar-width:none] motion-safe:w-max motion-safe:snap-none motion-safe:overflow-visible motion-safe:pb-0 motion-safe:pr-[10vw] lg:motion-safe:pr-[12vw]"
         >
           {/* intro panel */}
           <header className="flex w-[82vw] shrink-0 snap-start flex-col gap-8 sm:w-[60vw] lg:w-[30vw]">
@@ -223,10 +168,10 @@ export function Experience() {
               Hackathon builds against the clock and projects I kept polishing after. Open one to see the problem, what I built, and
               what I learned.
             </p>
-            <p className="hud flex items-center gap-3 text-white/60 lg:motion-safe:hidden" aria-hidden>
+            <p className="hud flex items-center gap-3 text-white/60 motion-safe:hidden" aria-hidden>
               Swipe to explore <span className="block h-px w-16 bg-white/40" /> →
             </p>
-            <p className="hud hidden items-center gap-3 text-white/60 lg:motion-safe:flex" aria-hidden>
+            <p className="hud hidden items-center gap-3 text-white/60 motion-safe:flex" aria-hidden>
               Keep scrolling <span className="block h-px w-16 bg-white/40" /> →
             </p>
           </header>
@@ -251,7 +196,7 @@ export function Experience() {
                     {p.kind} · {p.type}
                   </span>
                   {p.result && (
-                    <span className="hud absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-[#f2c14e] px-3 py-1.5 text-[#1a1404]">
+                    <span className="hud absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-[#e7eef5] px-3 py-1.5 text-[#0b0d10]">
                       <span aria-hidden>★</span> {p.result}
                     </span>
                   )}
@@ -302,7 +247,7 @@ export function Experience() {
         {/* counter + progress */}
         <div
           aria-hidden
-          className="absolute bottom-[clamp(1rem,2.4vw,1.75rem)] right-[clamp(1rem,4vw,3rem)] hidden items-end gap-6 lg:motion-safe:flex"
+          className="absolute bottom-[clamp(1rem,2.4vw,1.75rem)] right-[clamp(1rem,4vw,3rem)] hidden items-end gap-6 motion-safe:flex [@media(max-height:760px)]:hidden"
         >
           <div className="display flex items-end text-6xl leading-none">
             <span className="text-white/40">0</span>

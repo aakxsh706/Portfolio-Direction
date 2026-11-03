@@ -4,7 +4,8 @@ import { useRef } from "react";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { chapterById, WEB_SERVICES, WEB_WORK, type WebProject } from "@/lib/content";
-import { gsap, MQ, SplitText, useGSAP } from "@/lib/motion";
+import { gsap, MQ, useGSAP } from "@/lib/motion";
+import { DepthIntro, type DepthFloat } from "@/components/ui/DepthIntro";
 
 const chapter = chapterById("web");
 
@@ -13,7 +14,7 @@ function SitePreview({ accent, client }: { accent: string; client: string }) {
   const bar = (x: number, y: number, w: number, h = 8, o = 0.18) => <rect x={x} y={y} width={w} height={h} rx={h / 2} fill="#ffffff" opacity={o} />;
   return (
     <svg viewBox="0 0 400 1040" className="block h-auto w-full" aria-hidden>
-      <rect width="400" height="1040" fill="#1a130c" />
+      <rect width="400" height="1040" fill="#11151a" />
       {/* nav */}
       <rect x="24" y="22" width="22" height="22" rx="6" fill={accent} />
       <text x="54" y="38" fill="#fff" fontSize="13" fontFamily="var(--font-sans)" fontWeight="600">
@@ -37,7 +38,7 @@ function SitePreview({ accent, client }: { accent: string; client: string }) {
       <defs>
         <linearGradient id={`g-${client.replace(/\W/g, "")}`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor={accent} />
-          <stop offset="1" stopColor="#1a130c" />
+          <stop offset="1" stopColor="#11151a" />
         </linearGradient>
       </defs>
       <rect x="24" y="298" width="352" height="190" rx="14" fill={`url(#g-${client.replace(/\W/g, "")})`} />
@@ -73,6 +74,34 @@ function SitePreview({ accent, client }: { accent: string; client: string }) {
   );
 }
 
+/** how far down each client's page its two floating windows are scrolled, in % of the page */
+const FLOAT_SCROLL = [
+  [0, 50],
+  [28, 66],
+];
+
+/** each client's site twice, in small browser windows scrolled to different parts of the page */
+const FLOATS: DepthFloat[] = [0, 1].flatMap((pass) =>
+  WEB_WORK.map((site, i) => ({
+    key: `${site.client}-${pass}`,
+    wide: true,
+    node: (
+      <>
+        <div className="flex gap-1 border-b border-white/10 bg-surface px-2.5 py-2">
+          {[0, 1, 2].map((dot) => (
+            <span key={dot} className="size-1.5 rounded-full bg-white/20" />
+          ))}
+        </div>
+        <div className="relative aspect-[16/10] overflow-hidden bg-surface">
+          <div className="absolute inset-x-0 top-0" style={{ transform: `translateY(-${FLOAT_SCROLL[i % 2][pass]}%)` }}>
+            {site.image ? <Image src={site.image} alt="" width={1600} height={4160} sizes="(min-width: 1024px) 40vw, 80vw" className="block h-auto w-full" /> : <SitePreview accent={site.accent} client={site.client} />}
+          </div>
+        </div>
+      </>
+    ),
+  })),
+);
+
 function BrowserCard({ site }: { site: WebProject }) {
   return (
     <article data-web-card className="group grid gap-5">
@@ -96,7 +125,7 @@ function BrowserCard({ site }: { site: WebProject }) {
         <div className="relative aspect-[16/10] overflow-hidden">
           <div className="absolute inset-x-0 top-0 transition-transform duration-[3.5s] ease-in-out group-hover:-translate-y-[61.5%] motion-reduce:transition-none">
             {site.image ? (
-              <Image src={site.image} alt={`${site.client} website`} width={1600} height={4160} className="block h-auto w-full" />
+              <Image src={site.image} alt={`${site.client} website`} width={1600} height={4160} sizes="(min-width: 768px) 48vw, 92vw" className="block h-auto w-full" />
             ) : (
               <SitePreview accent={site.accent} client={site.client} />
             )}
@@ -128,13 +157,10 @@ export function WebWork() {
     () => {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
-        const head = SplitText.create("[data-web-line]", { type: "lines", mask: "lines", linesClass: "split-mask" });
-        gsap.from(head.lines, { yPercent: 110, duration: 1.3, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: "[data-web-head]", start: "top 78%" } });
-        gsap.from("[data-web-service]", { y: 20, opacity: 0, duration: 0.8, stagger: 0.05, ease: "expo.out", scrollTrigger: { trigger: "[data-web-head]", start: "top 70%" } });
+        gsap.from("[data-web-service]", { y: 20, opacity: 0, duration: 0.8, stagger: 0.05, ease: "expo.out", scrollTrigger: { trigger: "[data-web-services]", start: "top 88%" } });
         gsap.utils.toArray<HTMLElement>("[data-web-card]").forEach((card, i) => {
           gsap.from(card, { y: 80, opacity: 0, duration: 1.3, delay: (i % 2) * 0.12, ease: "expo.out", scrollTrigger: { trigger: card, start: "top 88%" } });
         });
-        return () => head.revert();
       });
       return () => mm.revert();
     },
@@ -142,31 +168,20 @@ export function WebWork() {
   );
 
   return (
-    <section ref={root} id={chapter.id} data-chapter={chapter.index} aria-labelledby="web-title" className="rules relative border-t border-line bg-bg">
-      <div className="px-[clamp(1rem,4vw,3rem)] pb-[14svh] pt-[16svh]">
-        <header data-web-head className="grid gap-10 lg:grid-cols-4">
-          <p className="hud text-ink">
-            ({chapter.number}) {chapter.title}
-          </p>
-          <h2 id="web-title" className="heading text-ink lg:col-span-2">
-            <span data-web-line className="block">
-              Websites
-            </span>
-            <span data-web-line className="block text-accent">
-              for real clients
-            </span>
-          </h2>
-          <div className="grid content-end gap-5">
-            <p className="desc">I design and build fast, good-looking sites for small businesses, creators and brands, from first sketch to launch.</p>
-            <ul className="flex flex-wrap gap-2">
-              {WEB_SERVICES.map((s) => (
-                <li key={s} data-web-service className="hud rounded-full border border-line px-3 py-1.5 text-ink-2">
-                  {s}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </header>
+    <section ref={root} id={chapter.id} data-chapter={chapter.index} aria-labelledby="web-title" className="ambient relative border-t border-line bg-bg">
+      <DepthIntro label={`(${chapter.number}) ${chapter.title}`} titleId="web-title" lines={["Websites", "for real clients"]} aside="design · build · launch" target="[data-web-gallery]" floats={FLOATS} />
+
+      <div data-web-gallery className="border-t border-line px-[clamp(1rem,4vw,3rem)] pb-[14svh] pt-[16svh]">
+        <div className="grid max-w-[60ch] gap-5">
+          <p className="desc">I design and build fast, good-looking sites for small businesses, creators and brands, from first sketch to launch.</p>
+          <ul data-web-services className="flex flex-wrap gap-2">
+            {WEB_SERVICES.map((s) => (
+              <li key={s} data-web-service className="hud rounded-full border border-line px-3 py-1.5 text-ink-2">
+                {s}
+              </li>
+            ))}
+          </ul>
+        </div>
 
         <div className="mt-[10svh] grid gap-x-[4vw] gap-y-16 md:grid-cols-2">
           {WEB_WORK.map((site, i) => (

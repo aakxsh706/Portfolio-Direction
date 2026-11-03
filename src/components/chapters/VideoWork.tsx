@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { ArrowUpRight, Play } from "lucide-react";
 import { chapterById, INSTAGRAM, VIDEOS, type VideoEdit } from "@/lib/content";
-import { gsap, MQ, ScrollTrigger, SplitText, useGSAP } from "@/lib/motion";
+import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { sound } from "@/lib/sound";
+import { DepthIntro, type DepthFloat } from "@/components/ui/DepthIntro";
 import { Fragment } from "@/components/ui/Fragment";
 import { RevealPrint } from "@/components/ui/RevealPrint";
 
@@ -25,6 +27,30 @@ const WAVE = Array.from({ length: 100 }, (_, k) => {
   const a = Math.round((Math.abs(Math.sin(k * 0.7) * Math.cos(k * 0.13)) * 8 + 1) * 100) / 100;
   return `M${k * 2},${10 - a}V${10 + a}`;
 }).join("");
+
+/** real frames from the edits, at each video's own shape: which video, and which of YouTube's stills */
+const FRAMES: [number, string][] = [
+  [0, "maxres1"],
+  [1, "maxres1"],
+  [2, "maxres1"],
+  [0, "maxres2"],
+  [1, "maxres3"],
+  [2, "maxres2"],
+  [0, "maxres3"],
+  [2, "maxres3"],
+];
+const FLOATS: DepthFloat[] = FRAMES.map(([video, still]) => {
+  const v = VIDEOS[video];
+  return {
+    key: `${v.id}-${still}`,
+    wide: !v.vertical,
+    node: (
+      <div className="relative bg-black" style={{ aspectRatio: v.vertical ? 9 / 16 : 16 / 9 }}>
+        <Image src={`https://i.ytimg.com/vi/${v.id}/${still}.jpg`} alt="" fill sizes="(min-width: 1024px) 40vw, 80vw" className={`object-cover ${v.vertical ? "" : "scale-[1.09]"}`} />
+      </div>
+    ),
+  };
+});
 
 /** The YouTube player only loads (and starts) when the visitor presses play. */
 function VideoCard({ v, index, playing, onPlay }: { v: VideoEdit; index: number; playing: boolean; onPlay: () => void }) {
@@ -84,13 +110,10 @@ export function VideoWork() {
     () => {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
-        const head = SplitText.create("[data-video-line]", { type: "lines", mask: "lines", linesClass: "split-mask" });
-        gsap.from(head.lines, { yPercent: 110, duration: 1.3, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: "[data-video-head]", start: "top 78%" } });
         gsap.from("[data-clip]", { scaleX: 0, transformOrigin: "left center", duration: 0.9, stagger: 0.06, ease: "expo.out", scrollTrigger: { trigger: "[data-timeline]", start: "top 85%" } });
         gsap.utils.toArray<HTMLElement>("[data-video-card]").forEach((card, i) => {
           gsap.from(card, { y: 60, opacity: 0, duration: 1.1, delay: (i % 3) * 0.08, ease: "expo.out", scrollTrigger: { trigger: card, start: "top 92%" } });
         });
-        return () => head.revert();
       });
 
       // leaving the section stops the video
@@ -113,25 +136,14 @@ export function VideoWork() {
 
   return (
     <section ref={root} id={chapter.id} data-chapter={chapter.index} aria-labelledby="video-title" className="relative border-t border-line bg-stage">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_40%_at_80%_10%,rgb(205_152_69/0.16)_0%,transparent_70%),radial-gradient(45%_40%_at_10%_60%,rgb(244_192_77/0.07)_0%,transparent_70%)]" />
-      <div className="relative px-[clamp(1rem,4vw,3rem)] pb-[14svh] pt-[16svh]">
-        <header data-video-head className="grid gap-10 lg:grid-cols-4">
-          <p className="hud text-ink">
-            ({chapter.number}) {chapter.title}
-          </p>
-          <h2 id="video-title" className="heading text-ink lg:col-span-2">
-            <span data-video-line className="block">
-              Edits that keep
-            </span>
-            <span data-video-line className="block text-accent">
-              people watching
-            </span>
-          </h2>
-          <p className="desc self-end">Cinematic, visually engaging edits that connect with audiences: storytelling, clean cuts, colour work and AI-powered video.</p>
-        </header>
+      <DepthIntro label={`(${chapter.number}) ${chapter.title}`} titleId="video-title" lines={["Edits that keep", "people watching"]} aside="story · cuts · colour" target="[data-video-gallery]" floats={FLOATS} />
+
+      <div data-video-gallery className="relative border-t border-line px-[clamp(1rem,4vw,3rem)] pb-[14svh] pt-[16svh]">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_40%_at_80%_10%,rgb(93_111_130/0.16)_0%,transparent_70%),radial-gradient(45%_40%_at_10%_60%,rgb(231_238_245/0.07)_0%,transparent_70%)]" />
+        <p className="desc relative max-w-[60ch]">Cinematic, visually engaging edits that connect with audiences: storytelling, clean cuts, colour work and AI-powered video.</p>
 
         {/* the edits, at their real shapes: one widescreen, two vertical */}
-        <div className="mt-[8svh] grid grid-cols-2 gap-6 lg:flex">
+        <div className="relative mt-[8svh] grid grid-cols-2 gap-6 lg:flex">
           {VIDEOS.map((v, i) => (
             <VideoCard key={v.id} v={v} index={i} playing={playing === v.id} onPlay={() => setPlaying(v.id)} />
           ))}
@@ -167,7 +179,7 @@ export function VideoWork() {
                       key={`v${c.from}`}
                       data-clip
                       className="absolute inset-y-1 flex items-center overflow-hidden rounded px-2"
-                      style={{ left: `${c.from}%`, width: `${c.len}%`, background: `hsl(${VIDEOS[c.video].hue} 60% 50% / 0.35)`, boxShadow: `inset 0 0 0 1px hsl(${VIDEOS[c.video].hue} 70% 65% / 0.6)` }}
+                      style={{ left: `${c.from}%`, width: `${c.len}%`, background: `hsl(${VIDEOS[c.video].hue} 18% 45% / 0.45)`, boxShadow: `inset 0 0 0 1px hsl(${VIDEOS[c.video].hue} 18% 65% / 0.7)` }}
                     >
                       <span className="truncate font-mono text-[0.62rem] text-white/85">{VIDEOS[c.video].title}</span>
                     </div>
@@ -177,8 +189,8 @@ export function VideoWork() {
             ))}
             {/* the playhead lives over the clip area only, so 0–100% spans the sequence */}
             <div aria-hidden className="pointer-events-none absolute -bottom-1 -top-1 left-10 right-0">
-              <div data-playhead className="absolute inset-y-0 left-0 w-px bg-[#f4c04d] shadow-[0_0_8px_#f4c04d]">
-                <span className="absolute -left-1.5 -top-1 block size-3 rotate-45 bg-[#f4c04d]" />
+              <div data-playhead className="absolute inset-y-0 left-0 w-px bg-[#e7eef5] shadow-[0_0_8px_#e7eef5]">
+                <span className="absolute -left-1.5 -top-1 block size-3 rotate-45 bg-[#e7eef5]" />
               </div>
             </div>
           </div>

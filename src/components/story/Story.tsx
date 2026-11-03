@@ -294,14 +294,16 @@ export function Story() {
         </div>
 
         {/* captions over the digital world: a bubble tag, then the line */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-[14svh] flex justify-center px-6">
+        <div className="pointer-events-none absolute inset-0 grid place-items-center px-6">
           {STORY.inside.map((c, i) => (
-            <div key={c.text} data-cap={`inside-${i}`} className="invisible absolute bottom-0 grid max-w-[16ch] justify-items-start gap-3 motion-reduce:hidden">
-              <span className="relative rounded-full bg-[#f4c04d] px-4 py-1.5 text-[0.95rem] font-medium text-[#120d08]">
+            <div key={c.text} data-cap={`inside-${i}`} className="invisible relative isolate col-start-1 row-start-1 grid w-full justify-items-center gap-3 text-center motion-reduce:hidden">
+              {/* the bright core sits behind the line, so a soft shadow keeps it readable */}
+              <span aria-hidden className="absolute left-1/2 top-1/2 -z-10 h-[220%] w-[min(92vw,72rem)] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgb(11_13_16/0.82)_35%,transparent)]" />
+              <span className="relative rounded-full bg-[#e7eef5] px-4 py-1.5 text-[0.95rem] font-medium text-[#0b0d10]">
                 {c.tag}
-                <span aria-hidden className="absolute -bottom-1.5 right-4 size-3 rotate-45 bg-[#f4c04d]" />
+                <span aria-hidden className="absolute -bottom-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 bg-[#e7eef5]" />
               </span>
-              <p className="display text-[clamp(2.6rem,6vw,5.5rem)] leading-[0.9] text-[#f3ead8]">{c.text}</p>
+              <p className="display text-balance text-[clamp(2.6rem,6vw,5.5rem)] leading-[0.9] text-[#f3ead8]">{c.text}</p>
             </div>
           ))}
         </div>
@@ -334,12 +336,12 @@ export function Story() {
 
         {/* cuts: darkness between eras, and on entering the screen */}
         <div data-story-dip aria-hidden className="pointer-events-none absolute inset-0 bg-black opacity-0" />
-        <div data-story-flash aria-hidden className="pointer-events-none absolute inset-0 bg-[#fff0cc] opacity-0" />
+        <div data-story-flash aria-hidden className="pointer-events-none absolute inset-0 bg-[#e7eef5] opacity-0" />
 
         {/* closing title card, then fade to the page */}
         <div data-story-title className="pointer-events-none invisible absolute inset-0 grid place-content-center gap-5 text-center">
           {/* quiets the bright core behind the name so the type stays readable */}
-          <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_75%_70%_at_50%_50%,rgb(18_13_8/0.92)_0%,rgb(18_13_8/0.72)_60%,rgb(18_13_8/0.45)_100%)]" />
+          <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_75%_70%_at_50%_50%,rgb(11_13_16/0.92)_0%,rgb(11_13_16/0.72)_60%,rgb(11_13_16/0.45)_100%)]" />
           <p className="hud relative text-white">{STORY.card.kicker}</p>
           <h1 className="display relative text-[clamp(4rem,14vw,14rem)] leading-[0.85] text-white">{STORY.card.name}</h1>
           <p className="hud relative text-white">{STORY.card.sub}</p>

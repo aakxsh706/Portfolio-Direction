@@ -48,7 +48,7 @@ export function Skills() {
   const half = Math.ceil(ALL.length / 2);
 
   return (
-    <section ref={root} id={chapter.id} data-chapter={chapter.index} aria-labelledby="skills-title" className="rules relative border-t border-line bg-bg">
+    <section ref={root} id={chapter.id} data-chapter={chapter.index} aria-labelledby="skills-title" className="ambient relative border-t border-line bg-bg">
       <div className="pb-[14svh] pt-[16svh]">
         <header data-skills-head className="grid gap-10 px-[clamp(1rem,4vw,3rem)] lg:grid-cols-4">
           <p className="hud text-ink">

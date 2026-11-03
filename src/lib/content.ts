@@ -64,10 +64,15 @@ export const STORY = {
 
 export const ABOUT = {
   kicker: "B.Tech AI & Data Science · Rajalakshmi Engineering College",
-  headline: ["Hi,", "I'm Aakash —", "I build & design"],
+  headline: ["Hi, I'm Aakash —", "I build & design"],
   /** words wrapped in [brackets] are highlighted */
-  intro:
-    "I'm a B.Tech AI & Data Science student who builds [AI projects] at hackathons, [websites] for clients, [graphic designs] for brands and [video edits] that keep people watching. Different tools, one habit: make it work, then make it beautiful.",
+  intro: [
+    "I’m Aakash A, a pre-final-year B.Tech student in Artificial Intelligence & Data Science at Rajalakshmi Engineering College. I combine engineering, design, and storytelling to turn ideas into useful products and engaging digital experiences.",
+    "My work spans [AI projects], [full-stack development], [graphic design], and [video editing]. From building AI applications at hackathons to developing websites for clients, I care about how things work, look, and feel.",
+    "Creativity shapes my approach—whether I’m designing brand visuals, editing videos that hold attention, or building intuitive interfaces. I focus on clear communication and details that make each experience better.",
+    "I learn by building, collaborating, and taking on new challenges. I take ownership, welcome feedback, and enjoy bringing ideas from an early sketch to a finished product.",
+  ],
+  closer: "Different tools, one habit: make it work, then make it beautiful.",
   // TODO: your real numbers
   stats: [
     { value: "2+", label: "Years of B.Tech", sub: "Since 2024" },
@@ -120,13 +125,13 @@ export const PROJECTS: Project[] = [
   { slug: "hackathon-five", number: "05", title: "Hackathon Five", kind: "Hackathon", result: "Finalist", stack: "Sample build", year: "2026", type: "AI tool", plate: "chip", summary: "One sentence on the problem you solved and who it helps.", story: SAMPLE_STORY, facts: SAMPLE_FACTS },
 ];
 
-/** Websites built for clients. TODO: real clients, links and (optionally) screenshots in /public/work/web/. */
+/** Websites built for clients, with full-page screenshots in /public/work/web/. */
 export type WebProject = { client: string; domain: string; type: string; year: string; stack: string; url: string; accent: string; image?: string };
 export const WEB_WORK: WebProject[] = [
-  { client: "Client One", domain: "clientone.com", type: "Business website", year: "2026", stack: "Next.js · Tailwind", url: "#", accent: "#f4c04d" },
-  { client: "Client Two", domain: "clienttwo.in", type: "Restaurant site", year: "2026", stack: "React · GSAP", url: "#", accent: "#f2994a" },
-  { client: "Client Three", domain: "clientthree.co", type: "Portfolio", year: "2025", stack: "Next.js · Three.js", url: "#", accent: "#34d399" },
-  { client: "Client Four", domain: "clientfour.store", type: "E-commerce", year: "2025", stack: "Shopify · custom theme", url: "#", accent: "#e8579a" },
+  { client: "Spatial Infrastructures", domain: "spatialinfra.com", type: "Office furniture & interiors", year: "2026", stack: "Next.js · Vercel", url: "https://www.spatialinfra.com/", accent: "#5d6f82", image: "/work/web/spatialinfra.webp" },
+  { client: "Sri Ganeshar & Co", domain: "sriganeshar-co.com", type: "Wholesale food supply", year: "2026", stack: "Next.js · Vercel", url: "https://www.sriganeshar-co.com/", accent: "#5d6f82", image: "/work/web/sriganeshar.webp" },
+  { client: "Dr. Belin's Dentistry", domain: "drbelinsdentistry.com", type: "Dental clinic", year: "2026", stack: "React · Vercel", url: "https://www.drbelinsdentistry.com/", accent: "#5d6f82", image: "/work/web/drbelins.webp" },
+  { client: "SS Builders", domain: "ssbuilders18.com", type: "Construction & interiors", year: "2026", stack: "Next.js · Vercel", url: "https://www.ssbuilders18.com/", accent: "#5d6f82", image: "/work/web/ssbuilders.webp" },
 ];
 export const WEB_SERVICES = ["Landing pages", "Business sites", "Portfolios", "E-commerce", "Redesigns", "Speed & SEO"];
 
@@ -169,7 +174,7 @@ export const VIDEOS: VideoEdit[] = [
     tag: "Fashion · Editorial",
     summary: "A high-energy fashion reel capturing the energy and elegance of a club runway, combining dynamic cuts, mood lighting and rhythmic pacing to bring the collection to life.",
     vertical: false,
-    hue: 38,
+    hue: 210,
   },
   {
     id: "uYMLtgasgkg",
@@ -177,7 +182,7 @@ export const VIDEOS: VideoEdit[] = [
     tag: "Commercial · Branding",
     summary: "A polished brand reel with clean transitions and precise colour work.",
     vertical: true,
-    hue: 28,
+    hue: 212,
   },
   {
     id: "rFrAAktHA58",
@@ -185,7 +190,7 @@ export const VIDEOS: VideoEdit[] = [
     tag: "Documentary · Culture",
     summary: "A cinematic short about cultural moments and human emotion.",
     vertical: true,
-    hue: 20,
+    hue: 208,
   },
 ];
 export const INSTAGRAM = { handle: "@a2kash.7", href: "https://instagram.com/a2kash.7" };
