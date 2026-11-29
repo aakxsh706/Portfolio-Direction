@@ -663,6 +663,7 @@ export default function StoryScene({ progress, startReady, controlsRef, onConnec
     const connect = () => {
       if (screen.state !== "gate") return;
       dragging = false;
+      labelCursor("");
       screen.connect(now());
       booting = true;
       wake();
@@ -678,16 +679,29 @@ export default function StoryScene({ progress, startReady, controlsRef, onConnec
         renderer.domElement.setPointerCapture(e.pointerId);
       }
     };
+    // the custom cursor reads data-cursor, so the plug gets a label like any other control
+    const canvas = renderer.domElement;
+    const labelCursor = (text: string) => {
+      if (text) canvas.dataset.cursor = text;
+      else delete canvas.dataset.cursor;
+    };
     const onMove = (e: PointerEvent) => {
       pointer.tx = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.ty = -((e.clientY / window.innerHeight) * 2 - 1);
-      if (!dragging) return;
+      if (!dragging) {
+        if (screen.state !== "gate" || (progress.current ?? 0) > 0.01) return labelCursor("");
+        const over = e.target === canvas ? toScreen(e) : null;
+        labelCursor(over && screen.nearPlug(over.x, over.y) ? "Drag" : "");
+        return;
+      }
+      labelCursor("Plug in");
       const p = toScreen(e);
       if (p && screen.movePlug(p.x, p.y)) connect();
     };
     const onUp = () => {
       if (!dragging) return;
       dragging = false;
+      labelCursor("");
       const from = { ...screen.plug };
       gsap.to(from, { x: 92, y: 150, duration: 0.5, ease: "power3.out", onUpdate: () => screen.movePlug(from.x, from.y) });
     };

@@ -14,6 +14,8 @@ export function useLenis() {
 /** Scrolls to an element or y-offset through Lenis when available. */
 export function scrollToTarget(lenis: Lenis | null, target: string | number | HTMLElement, duration = 1.8) {
   if (lenis) {
+    // a link has to work while the story holds the page still; starting Lenis later would cancel this scroll
+    lenis.start();
     lenis.scrollTo(target, { duration, easing: (t) => 1 - Math.pow(1 - t, 4) });
     return;
   }

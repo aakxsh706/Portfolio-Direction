@@ -4,7 +4,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { X } from "lucide-react";
 import { useLenis } from "@/components/chrome/SmoothScroll";
-import { chapterById, DESIGN_WORK, FRESH_BASKET, type DesignCategory, type DesignPiece } from "@/lib/content";
+import { chapterById, DESIGN_WORK, FRESH_BASKET, MAUX_INDIA, type DesignCategory, type DesignPiece } from "@/lib/content";
 import { gsap, MQ, prefersReducedMotion, useGSAP } from "@/lib/motion";
 import { DepthIntro, type DepthFloat } from "@/components/ui/DepthIntro";
 import { Fragment } from "@/components/ui/Fragment";
@@ -14,7 +14,7 @@ const chapter = chapterById("design");
 const FILTERS: ("All" | DesignCategory)[] = ["All", "Poster", "Advertisement"];
 
 /** the real work scattered through depth around the design title */
-const FLOATS: DepthFloat[] = [...DESIGN_WORK.map((p) => ({ src: p.image, width: p.width, height: p.height })), FRESH_BASKET.screens, FRESH_BASKET.flow].map((art) => ({
+const FLOATS: DepthFloat[] = [...DESIGN_WORK.map((p) => ({ src: p.image, width: p.width, height: p.height })), MAUX_INDIA.cover, MAUX_INDIA.system, FRESH_BASKET.screens, FRESH_BASKET.flow].map((art) => ({
   key: art.src,
   // they pass close to the camera, so they load larger than they start
   node: (
@@ -146,6 +146,9 @@ export function DesignWork() {
           // opacity belongs to the filter below; the reveal only moves and scales
           gsap.from(tile, { y: 70, scale: 0.96, duration: 1.2, delay: (i % 3) * 0.08, ease: "expo.out", scrollTrigger: { trigger: tile, start: "top 92%" } });
         });
+        gsap.utils.toArray<HTMLElement>("[data-maux-reveal]").forEach((el, i) => {
+          gsap.from(el, { y: 60, opacity: 0, duration: 1.2, delay: (i % 3) * 0.06, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 85%" } });
+        });
         gsap.utils.toArray<HTMLElement>("[data-fb-reveal]").forEach((el, i) => {
           gsap.from(el, { y: 60, opacity: 0, duration: 1.2, delay: i * 0.06, ease: "expo.out", scrollTrigger: { trigger: "[data-fresh-basket]", start: "top 75%" } });
         });
@@ -168,7 +171,7 @@ export function DesignWork() {
 
   return (
     <section ref={root} id={chapter.id} data-chapter={chapter.index} aria-labelledby="design-title" className="relative border-t border-line bg-bg-2">
-      <DepthIntro label={`(${chapter.number}) ${chapter.title}`} titleId="design-title" lines={["Design that", "gets noticed"]} aside="posters · ads · UI/UX" target="[data-design-gallery]" floats={FLOATS} />
+      <DepthIntro label={`(${chapter.number}) ${chapter.title}`} titleId="design-title" lines={["Design that", "gets noticed"]} aside="posters · ads · branding · UI/UX" target="[data-design-gallery]" floats={FLOATS} />
 
       <div data-design-gallery className="border-t border-line px-[clamp(1rem,4vw,3rem)] pb-[12svh] pt-[16svh]">
         <p className="desc max-w-[60ch]">Clean, purposeful visual work: UI/UX, branding, posters and layouts, using Figma, Canva, Affinity Designer and Adobe Photoshop.</p>
@@ -212,6 +215,61 @@ export function DesignWork() {
             </li>
           ))}
         </ul>
+
+        {/* branding case study */}
+        <article data-maux aria-labelledby="maux-title" className="mt-[12svh] grid gap-8 lg:grid-cols-3">
+          <div data-maux-reveal className="grid content-between gap-10 rounded-2xl border border-line bg-bg p-[clamp(1.25rem,2.5vw,2rem)]">
+            <div className="grid gap-4">
+              <p className="hud text-accent-ink">
+                {MAUX_INDIA.label} · {MAUX_INDIA.year}
+              </p>
+              <h3 id="maux-title" className="subheading text-ink">
+                {MAUX_INDIA.title}
+              </h3>
+              <p className="hud text-ink-2">&ldquo;{MAUX_INDIA.tagline}&rdquo;</p>
+              <p className="desc">{MAUX_INDIA.summary}</p>
+            </div>
+            <div className="grid gap-4">
+              <ul aria-label="Colour palette" className="grid grid-cols-4 gap-2">
+                {MAUX_INDIA.palette.map((c) => (
+                  <li key={c.hex} className="grid content-start gap-2">
+                    <span aria-hidden className="h-14 rounded-lg border border-line" style={{ background: c.hex }} />
+                    <span className="hud text-[0.6rem] leading-snug text-ink-2">
+                      {c.name}
+                      <br />
+                      {c.hex}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="hud text-ink-2">Type: {MAUX_INDIA.type}</p>
+            </div>
+          </div>
+          {[
+            { ...MAUX_INDIA.dark, label: "Primary logo · dark", alt: "Maux India logo in red on black, with the tagline Engineered to perform" },
+            { ...MAUX_INDIA.light, label: "Logo · light", alt: "Maux India logo in black on white, with the tagline Engineered to perform" },
+          ].map((shot) => (
+            <figure key={shot.src} data-maux-reveal className="grid content-start gap-3">
+              <div className="overflow-hidden rounded-2xl border border-line bg-black">
+                <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes="(min-width: 1024px) 31vw, 92vw" className="block h-auto w-full" />
+              </div>
+              <figcaption className="hud text-ink-2">{shot.label}</figcaption>
+            </figure>
+          ))}
+          <figure data-maux-reveal className="grid gap-3 lg:col-span-3">
+            <div className="overflow-hidden rounded-2xl border border-line bg-black">
+              <Image
+                src={MAUX_INDIA.system.src}
+                alt="Maux India logo system: concept, breakdown into structural pillars and piping connections, construction grid, meaning, and monochrome, outline and icon versions"
+                width={MAUX_INDIA.system.width}
+                height={MAUX_INDIA.system.height}
+                sizes="(min-width: 1024px) 94vw, 92vw"
+                className="block h-auto w-full"
+              />
+            </div>
+            <figcaption className="hud text-ink-2">Logo system · pillars + piping = one structure</figcaption>
+          </figure>
+        </article>
 
         {/* UI/UX case study */}
         <article data-fresh-basket aria-labelledby="fb-title" className="mt-[12svh] grid gap-8 lg:grid-cols-[1fr_1fr_1fr]">

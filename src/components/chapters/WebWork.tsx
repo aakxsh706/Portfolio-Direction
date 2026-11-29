@@ -133,10 +133,11 @@ function BrowserCard({ site }: { site: WebProject }) {
         </div>
       </a>
       <div className="flex items-end justify-between gap-4 px-1">
-        <div>
+        <div className="grid gap-2">
           <h3 className="subheading text-ink">{site.client}</h3>
+          <p className="desc">{site.objective}</p>
           <p className="hud mt-2 text-ink-2">
-            {site.type} · {site.year}
+            {site.type} · {site.year} · My part: {site.contribution}
           </p>
         </div>
         <div className="grid justify-items-end gap-2">

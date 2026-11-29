@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CHAPTERS, PROFILE } from "@/lib/content";
 import { useJourney } from "@/lib/journey";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
+import { trackContact, trackCta } from "@/lib/tracking";
 import { SoundToggle } from "@/components/ui/SoundToggle";
 import { scrollToTarget, useLenis } from "./SmoothScroll";
 
@@ -86,7 +87,7 @@ export function Nav() {
               <br />
               <span className="tracking-[0.18em]">A.</span>
             </span>
-            <span className="hidden font-mono text-[0.72rem] leading-snug sm:block">
+            <span className="hidden font-mono text-[0.72rem] leading-snug sm:block xl:hidden 2xl:block">
               <span className="block font-medium">{PROFILE.name}</span>
               <span className="block opacity-60">{PROFILE.short}</span>
             </span>
@@ -116,11 +117,11 @@ export function Nav() {
                       e.preventDefault();
                       go(c.id);
                     }}
-                    className={`hud relative flex items-center gap-2 rounded-full px-4 py-2.5 transition-colors duration-500 ${
+                    className={`hud relative flex items-center gap-2 rounded-full px-3 py-2.5 transition-colors duration-500 2xl:px-4 ${
                       chapter === c.index ? "text-bg" : "opacity-70 hover:opacity-100"
                     }`}
                   >
-                    <span className="opacity-60">{c.number}</span>
+                    <span className="hidden opacity-60 2xl:inline">{c.number}</span>
                     {c.nav}
                   </a>
                 </li>
@@ -129,6 +130,20 @@ export function Nav() {
           </nav>
 
           <div className="pointer-events-auto flex items-center gap-2">
+            {/* the entrance animates this wrapper: the link's own hover transition would fight it */}
+            <div data-nav-item className={open ? "invisible" : ""}>
+              <a
+                href="#enquiry"
+                onClick={(e) => {
+                  e.preventDefault();
+                  trackCta("Hire me", "nav");
+                  go("enquiry");
+                }}
+                className="hud flex h-11 items-center whitespace-nowrap rounded-full bg-ink px-4 text-bg transition-transform hover:-translate-y-0.5"
+              >
+                Hire me
+              </a>
+            </div>
             <div data-nav-item className={chapter === 0 ? "hidden" : "hidden sm:block"}>
               <SoundToggle />
             </div>
@@ -296,7 +311,7 @@ function MenuOverlay({
           </p>
           <div data-menu-fade className="grid gap-2">
             <span className="hud text-ink-2">Write to me</span>
-            <a href={`mailto:${PROFILE.email}`} className="text-2xl underline decoration-line underline-offset-8 hover:decoration-accent">
+            <a href={`mailto:${PROFILE.email}`} onClick={() => trackContact("email", "menu")} className="text-2xl underline decoration-line underline-offset-8 hover:decoration-accent">
               {PROFILE.email}
             </a>
           </div>
