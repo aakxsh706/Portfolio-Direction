@@ -72,26 +72,8 @@ export function Nav() {
           className={`absolute inset-0 border-b border-white/10 bg-[#0b0d10]/85 backdrop-blur-xl transition-opacity duration-500 ${chapter > 0 && !open ? "opacity-100" : "opacity-0"}`}
         />
         <div className="relative flex items-center justify-between gap-4 px-[clamp(1rem,4vw,3rem)] py-[clamp(0.6rem,1vw,0.9rem)]">
-          <a
-            data-nav-item
-            href="#story"
-            onClick={(e) => {
-              e.preventDefault();
-              go("story");
-            }}
-            className="pointer-events-auto group flex items-center gap-3"
-            aria-label={`${PROFILE.name}, back to the start`}
-          >
-            <span aria-hidden className="display text-[1.45rem] leading-[0.82] tracking-wide">
-              Aakash
-              <br />
-              <span className="tracking-[0.18em]">A.</span>
-            </span>
-            <span className="hidden font-mono text-[0.72rem] leading-snug sm:block xl:hidden 2xl:block">
-              <span className="block font-medium">{PROFILE.name}</span>
-              <span className="block opacity-60">{PROFILE.short}</span>
-            </span>
-          </a>
+          {/* keeps the chapter links and buttons in place now the name mark is gone */}
+          <span aria-hidden className="block h-10" />
 
           <nav
             data-nav-item
