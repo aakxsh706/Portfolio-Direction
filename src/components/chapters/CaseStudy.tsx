@@ -1,11 +1,17 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import Image from "next/image";
+import { ArrowLeft, ArrowRight, X, ArrowUpRight } from "lucide-react";
 import { PROJECTS } from "@/lib/content";
 import { gsap, prefersReducedMotion, SplitText } from "@/lib/motion";
 import { Plate } from "@/components/art/Plate";
 import { useLenis } from "@/components/chrome/SmoothScroll";
+import { CoverSlides } from "@/components/ui/CoverSlides";
+import { GoldTrophy } from "@/components/ui/GoldTrophy";
+
+/** a screenshot is pinned to its top-left; in the full view it's shown whole rather than cropped */
+const isScreen = (position?: string) => !position || position === "object-left-top";
 
 /**
  * Full-screen case study in a native <dialog>. It expands out of the card that
@@ -106,14 +112,25 @@ export function CaseStudy({
           </div>
 
           <article key={index} className="grid gap-[clamp(2rem,5vw,5rem)] px-[clamp(1rem,4vw,3rem)] pb-16 pt-6 lg:grid-cols-[1.25fr_1fr]">
-            <div data-cs-plate className="lift relative aspect-[4/3] overflow-hidden rounded-2xl lg:sticky lg:top-24 lg:aspect-auto lg:h-[calc(100svh-8rem)]">
-              <Plate kind={project.plate} label={`Illustration of ${project.title}`} />
+            <div data-cs-plate className={`lift relative overflow-hidden rounded-2xl lg:sticky lg:top-24 ${project.cover ? "aspect-[8/5] bg-[#0b0d10] lg:self-start" : "aspect-[4/3] lg:aspect-auto lg:h-[calc(100svh-8rem)]"}`}>
+              {project.cover?.second ? (
+                <CoverSlides first={project.cover} second={project.cover.second} more={project.cover.more} sizes="(min-width: 1024px) 50vw, 100vw" priority showWholeScreens />
+              ) : project.cover ? (
+                <Image src={project.cover.src} alt={project.cover.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" priority className={isScreen(project.cover.position) ? "object-contain" : `object-cover ${project.cover.position ?? ""}`} />
+              ) : (
+                <Plate kind={project.plate} label={`Illustration of ${project.title}`} />
+              )}
             </div>
 
             <div className="flex flex-col gap-10 lg:py-6">
               <header className="grid gap-5">
+                {project.result === "Winner" && (
+                  <p data-cs-fade className="hud flex w-fit items-center gap-3 rounded-2xl border border-[#f2c14e]/40 px-4 py-3 text-[#f2c14e]">
+                    <GoldTrophy className="size-12 lg:size-14" /> {project.result}
+                  </p>
+                )}
                 <p data-cs-fade className="hud text-ink-2">
-                  {project.kind}{project.result ? ` · ${project.result}` : ""} · {project.type} · {project.year}
+                  {[project.kind, project.result !== "Winner" && project.result, project.type, project.year].filter(Boolean).join(" · ")}
                 </p>
                 <h2 id="case-title" data-cs-title className="heading">
                   {project.title}
@@ -139,6 +156,12 @@ export function CaseStudy({
                   </div>
                 ))}
               </dl>
+
+              {project.link && (
+                <a data-cs-fade href={project.link.href} target="_blank" rel="noreferrer" data-cursor="Open" className="hud flex w-fit items-center gap-2 rounded-full bg-white px-4 py-3 text-black transition-transform hover:-translate-y-0.5">
+                  {project.link.label} <ArrowUpRight aria-hidden size={14} />
+                </a>
+              )}
 
               <nav data-cs-fade aria-label="More projects" className="mt-auto flex items-center justify-between gap-4">
                 <button

@@ -5,7 +5,7 @@ Portfolio for Aakash A: B.Tech AI & Data Science student, web developer, graphic
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm run build && npm start
+npm run build && npm start   # builds plain files into out/ and previews them
 ```
 
 ## How it's put together
@@ -29,3 +29,7 @@ npm run build && npm start
 
 
 **Adding real work:** design pieces live in `public/work/design/` and are listed in `DESIGN_WORK`; videos are YouTube IDs in `VIDEOS` (both in `src/lib/content.ts`). Web client screenshots go in `public/work/web/`.
+
+## Ads, enquiries and tracking
+
+Service landing pages live at `/services/[slug]/`, generated from `SERVICES` in `src/lib/content.ts`. See [docs/meta-ads-setup.md](docs/meta-ads-setup.md) for the Meta Pixel, enquiry form, WhatsApp, deployment and launch steps, and `.env.example` for the settings.

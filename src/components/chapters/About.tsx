@@ -5,6 +5,8 @@ import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { ABOUT, chapterById, LINKS } from "@/lib/content";
 import { gsap, MQ, ScrollTrigger, SplitText, useGSAP } from "@/lib/motion";
+import { scrollToTarget, useLenis } from "@/components/chrome/SmoothScroll";
+import { trackCta } from "@/lib/tracking";
 import { Fragment } from "@/components/ui/Fragment";
 
 const chapter = chapterById("about");
@@ -33,6 +35,7 @@ function Intro({ text }: { text: string }) {
 
 export function About() {
   const root = useRef<HTMLElement>(null);
+  const lenis = useLenis();
 
   useGSAP(
     () => {
@@ -86,12 +89,15 @@ export function About() {
             mask: "lines",
             linesClass: "split-mask",
             autoSplit: true,
-            onSplit: (self) =>
-              gsap
+            onSplit: (self) => {
+              const reveal = gsap
                 .timeline({ scrollTrigger: { trigger: paragraph, start: "top 88%", once: true } })
-                .from(self.lines, { yPercent: 110, duration: 1.1, stagger: 0.07, ease: "expo.out" })
-                // then the underlines draw across the highlighted words
-                .from(paragraph.querySelectorAll(".mark"), { backgroundSize: "0% 1.5px", duration: 0.9, stagger: 0.12, ease: "power2.inOut" }, 0.45),
+                .from(self.lines, { yPercent: 110, duration: 1.1, stagger: 0.07, ease: "expo.out" });
+              // then the underlines draw across the highlighted words
+              const marks = paragraph.querySelectorAll(".mark");
+              if (marks.length) reveal.from(marks, { backgroundSize: "0% 1.5px", duration: 0.9, stagger: 0.12, ease: "power2.inOut" }, 0.45);
+              return reveal;
+            },
           }),
         );
 
@@ -144,11 +150,11 @@ export function About() {
               <div className="absolute inset-0 isolate overflow-hidden bg-[#e7eef5]">
                 <div data-still-photo className="absolute inset-0 mix-blend-multiply will-change-transform">
                   <Image
-                    src="/images/portrait.jpg"
-                    alt="Portrait of Aakash A"
+                    src="/images/about.webp"
+                    alt="Aakash A at a hackathon, looking down at his work"
                     fill
                     sizes="(min-width: 1024px) 40vw, 100vw"
-                    className="object-cover object-[50%_40%] brightness-[1.3] contrast-[1.08]"
+                    className="object-cover object-[50%_24%] brightness-[1.3] contrast-[1.08]"
                   />
                 </div>
                 {/* teal shadows under amber highlights, the classic film grade */}
@@ -199,15 +205,28 @@ export function About() {
               ))}
               <p className="subheading mt-3 text-ink">{ABOUT.closer}</p>
             </div>
-            <a
-              href={github.href}
-              target="_blank"
-              rel="noreferrer"
-              data-cursor="Open"
-              className="hud mt-8 flex w-fit items-center gap-2 rounded-full bg-ink px-4 py-2 text-bg transition-transform hover:-translate-y-0.5"
-            >
-              Open my GitHub <ArrowUpRight aria-hidden size={14} />
-            </a>
+            <div className="mt-8 flex flex-wrap gap-3 pr-12">
+              <a
+                href="#enquiry"
+                onClick={(e) => {
+                  e.preventDefault();
+                  trackCta("Let's work together", "about");
+                  scrollToTarget(lenis, "#enquiry", 1.8);
+                }}
+                className="hud flex w-fit items-center rounded-full bg-ink px-4 py-2 text-bg transition-transform hover:-translate-y-0.5"
+              >
+                Let&rsquo;s work together
+              </a>
+              <a
+                href={github.href}
+                target="_blank"
+                rel="noreferrer"
+                data-cursor="Open"
+                className="hud flex w-fit items-center gap-2 rounded-full border border-ink/50 px-4 py-2 text-ink transition-transform hover:-translate-y-0.5"
+              >
+                Open my GitHub <ArrowUpRight aria-hidden size={14} />
+              </a>
+            </div>
             <Fragment id="dune" className="bottom-0 right-0" />
           </div>
         </div>

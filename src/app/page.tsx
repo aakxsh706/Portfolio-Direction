@@ -7,24 +7,30 @@ import { SoundFx } from "@/components/chrome/SoundFx";
 import { About } from "@/components/chapters/About";
 import { Destination } from "@/components/chapters/Destination";
 import { Experience } from "@/components/chapters/Experience";
+import { Internships } from "@/components/chapters/Internships";
 import { DesignWork } from "@/components/chapters/DesignWork";
+import { Services } from "@/components/chapters/Services";
 import { Skills } from "@/components/chapters/Skills";
 import { VideoWork } from "@/components/chapters/VideoWork";
 import { WebWork } from "@/components/chapters/WebWork";
 import { Story } from "@/components/story/Story";
+import { JsonLd } from "@/components/ui/JsonLd";
 
 export default function Home() {
   return (
     <SmoothScroll>
+      <JsonLd />
       <Loader />
       <Nav />
       <main id="main" tabIndex={-1} className="outline-none">
         <Story />
         <About />
         <Experience />
+        <Internships />
         <WebWork />
         <DesignWork />
         <VideoWork />
+        <Services />
         <Skills />
         <Destination />
       </main>

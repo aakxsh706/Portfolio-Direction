@@ -1,12 +1,15 @@
 "use client";
 
-import { useRef, useState } from "react";
+import Image from "next/image";
+import { useRef, useState, type MouseEvent } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { chapterById, HACKATHONS, PROJECTS, type PlateKind } from "@/lib/content";
 import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { Plate } from "@/components/art/Plate";
 import { DepthIntro, type DepthFloat } from "@/components/ui/DepthIntro";
+import { CoverSlides } from "@/components/ui/CoverSlides";
 import { Fragment } from "@/components/ui/Fragment";
+import { GoldTrophy } from "@/components/ui/GoldTrophy";
 import { CaseStudy } from "./CaseStudy";
 
 const chapter = chapterById("projects");
@@ -62,10 +65,11 @@ export function Experience() {
               scrollTrigger: { trigger: card, containerAnimation: scroller, start: "left 95%", end: "left 35%", scrub: true },
             })
             .fromTo(frame, { clipPath: "inset(12% 0% 12% 100%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.out" }, 0)
-            .fromTo(words, { yPercent: 110 }, { yPercent: 0, stagger: 0.08, ease: "power3.out" }, 0.2);
+            // y is pinned because the first card starts past this point, and GSAP would otherwise read the offset back as pixels
+            .fromTo(words, { yPercent: 110, y: 0 }, { yPercent: 0, y: 0, stagger: 0.08, ease: "power3.out" }, 0.2);
 
           // reframing: the image drifts inside its frame as the camera pans
-          gsap.fromTo(
+          if (art) gsap.fromTo(
             art,
             { xPercent: -8, scale: 1.25 },
             {
@@ -176,29 +180,65 @@ export function Experience() {
             </p>
           </header>
 
-          {PROJECTS.map((p, i) => (
+          {PROJECTS.map((p, i) => {
+            const second = p.cover?.second;
+            const winner = p.result === "Winner";
+            const coverSizes = "(min-width: 1024px) 60vw, (min-width: 640px) 64vw, 82vw";
+            const open = (e: MouseEvent<HTMLElement>) => {
+              setOrigin(e.currentTarget.closest("[data-card]")?.querySelector("[data-card-frame]") as HTMLElement);
+              setOpenIndex(i);
+            };
+            return (
             <article
               key={p.slug}
               data-card
+              // a cover that can be swiped has to receive the gesture, so the card opens from here instead of the overlay
+              data-cursor={second ? "Open" : undefined}
+              onClick={second ? open : undefined}
               className="group relative w-[82vw] shrink-0 snap-center [perspective:1400px] sm:w-[64vw] lg:w-[min(60vw,104svh)]"
             >
               <div data-card-tilt className="relative will-change-transform [transform-style:preserve-3d]">
                 <div
                   data-card-frame
-                  className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-stage-2 shadow-2xl shadow-black/40 sm:aspect-[16/11] lg:aspect-auto lg:h-[60svh]"
+                  className={`relative overflow-hidden rounded-2xl bg-stage-2 shadow-2xl shadow-black/40 lg:aspect-auto lg:h-[60svh] ${second ? "aspect-[8/5]" : "aspect-[4/5] sm:aspect-[16/11]"}`}
                 >
-                  <div data-card-art className="absolute inset-0">
-                    <div className="h-full w-full transition-transform duration-[1.4s] ease-[var(--ease-soft)] group-hover:scale-[1.06]">
-                      <Plate kind={p.plate} distort />
+                  {second ? (
+                    <CoverSlides
+                      first={p.cover!}
+                      second={second}
+                      more={p.cover!.more}
+                      sizes={coverSizes}
+                      wrapSlide={(image, picture) =>
+                        picture.still ? (
+                          image
+                        ) : (
+                          <div data-card-art className="absolute inset-0">
+                            {image}
+                          </div>
+                        )
+                      }
+                    />
+                  ) : (
+                    <div data-card-art className="absolute inset-0">
+                      <div className="h-full w-full transition-transform duration-[1.4s] ease-[var(--ease-soft)] group-hover:scale-[1.06]">
+                        {p.cover ? <Image src={p.cover.src} alt={p.cover.alt} fill sizes={coverSizes} className={`object-cover ${p.cover.position ?? ""}`} /> : <Plate kind={p.plate} distort />}
+                      </div>
                     </div>
-                  </div>
-                  <span aria-hidden className="hud absolute left-4 top-4 rounded-full bg-stage/80 px-3 py-1.5 text-white backdrop-blur-sm">
+                  )}
+                  {/* a win takes the top-left corner and the category label moves out of its way; on a screenshot it clears the product's logo */}
+                  <span aria-hidden className={`hud absolute rounded-full bg-stage/80 px-3 py-1.5 text-white backdrop-blur-sm ${winner ? "bottom-4 left-4" : p.cover ? "right-4 top-4" : "left-4 top-4"}`}>
                     {p.kind} · {p.type}
                   </span>
-                  {p.result && (
-                    <span className="hud absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-[#e7eef5] px-3 py-1.5 text-[#0b0d10]">
-                      <span aria-hidden>★</span> {p.result}
+                  {winner ? (
+                    <span className="hud absolute left-4 top-4 flex items-center gap-2 rounded-2xl bg-stage/90 px-3 py-2 text-[#f2c14e] shadow-xl shadow-black/40 backdrop-blur-sm lg:flex-col lg:gap-1.5 lg:px-5 lg:py-4">
+                      <GoldTrophy className="size-9 lg:size-16" /> {p.result}
                     </span>
+                  ) : (
+                    p.result && (
+                      <span className="hud absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-[#e7eef5] px-3 py-1.5 text-[#0b0d10]">
+                        <span aria-hidden>★</span> {p.result}
+                      </span>
+                    )
                   )}
                 </div>
 
@@ -211,7 +251,7 @@ export function Experience() {
                     ))}
                   </h3>
                   <p className="hud shrink-0 pb-2 text-white/60">
-                    {p.stack} · {p.year}
+                    {[p.stack, p.year].filter(Boolean).join(" · ")}
                   </p>
                 </div>
                 <p className="desc mt-1 max-w-md px-1">{p.summary}</p>
@@ -221,23 +261,21 @@ export function Experience() {
                 type="button"
                 data-cursor="Open"
                 aria-label={`Open the case study for ${p.title}`}
-                onClick={(e) => {
-                  setOrigin(e.currentTarget.closest("[data-card]")?.querySelector("[data-card-frame]") as HTMLElement);
-                  setOpenIndex(i);
-                }}
-                className="absolute inset-0 z-10"
+                onClick={second ? undefined : open}
+                className={`absolute inset-0 z-10 ${second ? "pointer-events-none" : ""}`}
               >
                 <span className="hud absolute right-3 top-3 flex items-center gap-2 rounded-full bg-white px-3 py-2 text-stage opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-within:opacity-100">
                   Open project <ArrowUpRight aria-hidden size={14} />
                 </span>
               </button>
             </article>
-          ))}
+            );
+          })}
 
           {/* end panel */}
           <div className="relative flex w-[70vw] shrink-0 snap-center flex-col items-start gap-6 sm:w-[40vw] lg:w-[24vw]">
-            <p className="subheading text-white/80">That&rsquo;s the code. Next, the client work.</p>
-            <p className="hud text-white/60">Next — Web freelancing</p>
+            <p className="subheading text-white/80">That&rsquo;s the code. Next, where I&rsquo;ve worked.</p>
+            <p className="hud text-white/60">Next — Experience</p>
             <div className="relative h-16 w-16">
               <Fragment id="plate" className="left-0 top-0 text-white" />
             </div>

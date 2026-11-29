@@ -119,9 +119,13 @@ html.lenis body {
 /* custom cursor only replaces the native one on fine pointers */
 @media (pointer: fine) {
   html.has-cursor,
-  html.has-cursor a,
-  html.has-cursor button {
+  html.has-cursor * {
     cursor: none;
+  }
+  /* the text caret is the one native cursor worth keeping: it shows where a click will land */
+  html.has-cursor textarea,
+  html.has-cursor input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"]) {
+    cursor: text;
   }
 }
 
@@ -263,6 +267,12 @@ html.lenis body {
 
 @keyframes blink {
   50% { opacity: 0; }
+}
+
+/* indeterminate progress: a bright segment sweeping across the track */
+@keyframes load-sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
 }
 
 @keyframes drift {

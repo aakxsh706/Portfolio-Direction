@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, Play } from "lucide-react";
-import { chapterById, INSTAGRAM, VIDEOS, type VideoEdit } from "@/lib/content";
+import { chapterById, INSTAGRAM, VIDEOS, videoStill, type VideoEdit } from "@/lib/content";
 import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { sound } from "@/lib/sound";
 import { DepthIntro, type DepthFloat } from "@/components/ui/DepthIntro";
@@ -46,7 +46,7 @@ const FLOATS: DepthFloat[] = FRAMES.map(([video, still]) => {
     wide: !v.vertical,
     node: (
       <div className="relative bg-black" style={{ aspectRatio: v.vertical ? 9 / 16 : 16 / 9 }}>
-        <Image src={`https://i.ytimg.com/vi/${v.id}/${still}.jpg`} alt="" fill sizes="(min-width: 1024px) 40vw, 80vw" className={`object-cover ${v.vertical ? "" : "scale-[1.09]"}`} />
+        <Image src={videoStill(v.id, still)} alt="" fill sizes="(min-width: 1024px) 40vw, 80vw" className={`object-cover ${v.vertical ? "" : "scale-[1.09]"}`} />
       </div>
     ),
   };
@@ -62,13 +62,13 @@ function VideoCard({ v, index, playing, onPlay }: { v: VideoEdit; index: number;
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&modestbranding=1`}
             title={v.title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allow="autoplay; encrypted-media; picture-in-picture"
             allowFullScreen
             className="absolute inset-0 h-full w-full"
           />
         ) : (
           <RevealPrint
-            src={`https://i.ytimg.com/vi/${v.id}/maxresdefault.jpg`}
+            src={videoStill(v.id)}
             sizes={v.vertical ? "(min-width: 1024px) 20vw, 46vw" : "(min-width: 1024px) 60vw, 92vw"}
             index={index}
             sweepDelay={index * 0.25}
