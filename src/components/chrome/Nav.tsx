@@ -69,7 +69,7 @@ export function Nav() {
         {/* a frosted bar keeps the links readable over the page; the film stays uncovered */}
         <div
           aria-hidden
-          className={`absolute inset-0 border-b border-white/10 bg-[#0b0d10]/85 backdrop-blur-xl transition-opacity duration-500 ${chapter > 0 && !open ? "opacity-100" : "opacity-0"}`}
+          className={`absolute inset-0 border-b border-white/10 bg-[#0b0d10]/95 lg:bg-[#0b0d10]/85 lg:backdrop-blur-xl transition-opacity duration-500 ${chapter > 0 && !open ? "opacity-100" : "opacity-0"}`}
         />
         <div className="relative flex items-center justify-between gap-4 px-[clamp(1rem,4vw,3rem)] py-[clamp(0.6rem,1vw,0.9rem)]">
           {/* keeps the chapter links and buttons in place now the name mark is gone */}

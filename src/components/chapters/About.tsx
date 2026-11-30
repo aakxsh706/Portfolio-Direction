@@ -125,7 +125,7 @@ export function About() {
   const [l1, l2] = ABOUT.headline;
 
   return (
-    <section ref={root} id={chapter.id} data-chapter={chapter.index} aria-labelledby="about-title" className="ambient relative overflow-hidden bg-bg">
+    <section ref={root} id={chapter.id} data-chapter={chapter.index} aria-labelledby="about-title" className="ambient relative overflow-clip bg-bg">
       {/* intro screen */}
       <div data-about-head className="relative min-h-svh px-[clamp(1rem,4vw,3rem)] pb-16 pt-[clamp(6.5rem,12vw,9rem)]">
         <div className="mb-[5svh] flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
