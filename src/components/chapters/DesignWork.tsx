@@ -19,10 +19,11 @@ const FLOATS: DepthFloat[] = [...DESIGN_WORK.map((p) => ({ src: p.image, width: 
   // they pass close to the camera, so they load larger than they start
   node: (
     // graded into the site's slate: shadows fall to the background, highlights rise to the ink
-    <div className="relative isolate bg-ink">
-      <Image src={art.src} alt="" width={art.width} height={art.height} sizes="(min-width: 1024px) 30vw, 60vw" className="block h-auto w-full contrast-[1.1] grayscale mix-blend-multiply" />
-      <div className="absolute inset-0 bg-accent opacity-45 mix-blend-color" />
-      <div className="absolute inset-0 bg-bg mix-blend-lighten" />
+    <div className="relative isolate bg-ink max-lg:bg-bg">
+      <Image src={art.src} alt="" width={art.width} height={art.height} sizes="(min-width: 1024px) 30vw, 60vw" className="block h-auto w-full contrast-[1.1] grayscale max-lg:opacity-70 lg:mix-blend-multiply" />
+      {/* the slate grade blends three layers; phones get a plain grey version instead */}
+      <div className="absolute inset-0 bg-accent opacity-45 mix-blend-color max-lg:hidden" />
+      <div className="absolute inset-0 bg-bg mix-blend-lighten max-lg:hidden" />
     </div>
   ),
 }));

@@ -20,4 +20,5 @@ createServer(async (request, response) => {
     response.writeHead(404, { "Content-Type": TYPES[".html"] });
     response.end(await readFile(join(ROOT, "404.html")).catch(() => "Not found"));
   }
-}).listen(PORT, "127.0.0.1", () => console.log(`Previewing out/ at http://localhost:${PORT}`));
+  // this computer only by default; HOST=0.0.0.0 also lets a phone on the same Wi-Fi open it
+}).listen(PORT, process.env.HOST ?? "127.0.0.1", () => console.log(`Previewing out/ at http://localhost:${PORT}`));

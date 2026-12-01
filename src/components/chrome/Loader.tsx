@@ -5,12 +5,11 @@ import { journey, READY_EVENT } from "@/lib/journey";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
 
 const SEEN_KEY = "ochre:seen";
-const GREETING = "good morning.";
 
 /**
  * Wake-up screen. A sleeping pixel face breathes while the page loads (the
  * counter is tied to real readiness: fonts + window load); then it blinks
- * awake, says good morning, and the screen switches on like an old CRT, a
+ * awake, and the screen switches on like an old CRT, a
  * bright line that opens into the picture. Repeat visits in a session get a
  * shortened version.
  */
@@ -41,7 +40,6 @@ export function Loader() {
       const q = gsap.utils.selector(root);
       const counterEl = q("[data-count]")[0] as HTMLElement;
       const statusEl = q("[data-status]")[0] as HTMLElement;
-      const greetEl = q("[data-greet]")[0] as HTMLElement;
       const counter = { v: 0 };
       // asleep: eyes shut to thin lines (set here, so reduced motion shows them open)
       gsap.set(q("[data-eye]"), { scaleY: 0.12 });
@@ -64,8 +62,8 @@ export function Loader() {
           : new Promise<void>((r) => window.addEventListener("load", () => r(), { once: true })),
       ]);
 
-      const speed = repeat ? 0.4 : 1;
-      const typed = { n: 0 };
+      // the page itself is ready in a fraction of a second; the wake-up is a flourish, so keep it short
+      const speed = repeat ? 0.3 : 0.5;
       const tl = gsap.timeline({ defaults: { ease: "expo.inOut" } });
       tl.from(q("[data-face]"), { opacity: 0, scale: 0.8, duration: 0.9 * speed, ease: "expo.out" })
         .from(q("[data-meta]"), { opacity: 0, duration: 0.6 * speed }, 0.2)
@@ -88,14 +86,8 @@ export function Loader() {
         .to(q("[data-eye]"), { scaleY: 1, duration: 0.35 * speed, ease: "back.out(3)" })
         .to(q("[data-mouth]"), { scaleX: 1.4, borderRadius: "0 0 999px 999px", height: 10, duration: 0.3 * speed, ease: "back.out(2)" }, "<")
         .to(q("[data-face]"), { scale: 1.06, duration: 0.2 * speed, ease: "power2.out", yoyo: true, repeat: 1 }, "<")
-        .to(typed, {
-          n: GREETING.length,
-          duration: 0.7 * speed,
-          ease: "none",
-          onUpdate: () => (greetEl.textContent = GREETING.slice(0, Math.round(typed.n))),
-          onComplete: () => (statusEl.textContent = "awake"),
-        })
-        .to({}, { duration: 0.35 * speed })
+        .add(() => (statusEl.textContent = "awake"))
+        .to({}, { duration: 0.3 * speed })
         // switch on: everything collapses into a bright line, the line opens into the picture
         .to(q("[data-content]"), { scaleY: 0.02, opacity: 0, duration: 0.35 * speed, ease: "power3.in" })
         .to(q("[data-meta]"), { opacity: 0, duration: 0.3 * speed }, "<")
@@ -139,7 +131,6 @@ export function Loader() {
               </span>
             ))}
           </div>
-          <p data-greet className="pixel h-8 text-3xl text-[#efe6d2]" aria-live="polite" />
         </div>
       </div>
 

@@ -308,13 +308,17 @@ export default function StoryScene({ progress, startReady, controlsRef, onConnec
       return;
     }
     // rendered a little under native resolution and scaled up crisply: the soft pixel look of the film
-    const pixelRatio = Math.min(window.devicePixelRatio, 2) * (desktop ? 0.62 : 0.55);
+    let pixelRatio = Math.min(window.devicePixelRatio, 2) * (desktop ? 0.62 : 0.55);
     renderer.setPixelRatio(pixelRatio);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     renderer.shadowMap.enabled = desktop;
     renderer.shadowMap.type = THREE.PCFShadowMap;
+    // nothing that casts a shadow moves (only the camera does), so the shadow map is drawn once
+    // and again only when the desk changes era, instead of on every frame
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
     renderer.domElement.setAttribute("aria-hidden", "true");
     renderer.domElement.className = "block h-full w-full touch-none [image-rendering:pixelated]";
     el.appendChild(renderer.domElement);
@@ -641,6 +645,12 @@ export default function StoryScene({ progress, startReady, controlsRef, onConnec
       caseLedMat.color.set("#5dff9a");
     };
     if (ready) wake();
+    // The canvas fills the screen and blocks touch scrolling (touch-none) so a finger can drag the
+    // cable. Once the gate is past, hand vertical swipes back to the page, or phones can't scroll.
+    const releaseTouch = () => {
+      renderer.domElement.style.touchAction = "pan-y";
+    };
+    if (ready) releaseTouch();
     const pullBack = () => {
       sound.whoosh(2.4, false);
       gsap.to(shot, { slide: 1, duration: 0.9, ease: "power2.inOut", delay: 0.6 });
@@ -667,6 +677,7 @@ export default function StoryScene({ progress, startReady, controlsRef, onConnec
       screen.connect(now());
       booting = true;
       wake();
+      releaseTouch();
       sound.plug();
       sound.power();
       onConnected();
@@ -721,6 +732,7 @@ export default function StoryScene({ progress, startReady, controlsRef, onConnec
         booting = false;
         ready = true;
         wake();
+        releaseTouch();
         gsap.killTweensOf(shot);
         shot.pull = 1;
         shot.slide = 1;
@@ -735,6 +747,7 @@ export default function StoryScene({ progress, startReady, controlsRef, onConnec
     const CRT_DRIFT = WIDE.clone().lerp(crtCenter, 0.12);
     let last = now();
     let lastTyped = 0;
+    let lastScreen = -1;
     let era = 0;
 
     const frame = (t: number, dt: number) => {
@@ -777,6 +790,7 @@ export default function StoryScene({ progress, startReady, controlsRef, onConnec
         era = nextEra;
         retro.visible = era === 0;
         modern.visible = era === 1;
+        renderer.shadowMap.needsUpdate = true;
       }
       const grade = era ? ease(span(p, BEATS.swap, BEATS.settle)) : 0;
       lampLight.intensity = THREE.MathUtils.lerp(ERA.lamp[0], ERA.lamp[1], grade);
@@ -809,7 +823,10 @@ export default function StoryScene({ progress, startReady, controlsRef, onConnec
 
       // screens
       if (era === 0) {
-        screen.draw(t);
+        if (screen.state !== "ready" || t - lastScreen >= 1 / 15) {
+          screen.draw(t);
+          lastScreen = t;
+        }
         slides.draw(0, 1, ease(span(p, BEATS.slideSwap - 0.02, BEATS.slideSwap + 0.02)));
         crtMat.uniforms.uTime.value = t;
         crtMat.uniforms.uSlideMix.value = shot.slide;
@@ -853,9 +870,63 @@ export default function StoryScene({ progress, startReady, controlsRef, onConnec
       }
       bokehUniforms.focus.value = camera.position.distanceTo(focusTarget);
 
-      if (desktop && !reduce) composer.render(dt);
+      if (useBokeh) composer.render(dt);
       else renderer.render(room, camera);
     };
+
+    // ------------------------------------------------- adaptive quality
+    // Watch real frame times. If the device can't hold ~45 fps, drop the costliest extras one at a
+    // time: first the depth-of-field pass, then render resolution (twice). Never steps back up,
+    // so quality doesn't flicker.
+    let useBokeh = desktop && !reduce;
+    let level = 0;
+    const MAX_LEVEL = 3;
+    let sampleSum = 0;
+    let sampleCount = 0;
+    let warmUntil = now() + 2.5; // ignore the first moments: loading, decoding, the loader lifting
+    const degrade = () => {
+      level++;
+      if (useBokeh) useBokeh = false;
+      else {
+        pixelRatio *= 0.8;
+        renderer.setPixelRatio(pixelRatio);
+        composer.setPixelRatio(pixelRatio);
+        resize();
+      }
+      if (level === MAX_LEVEL) dust.visible = false;
+    };
+    const measure = (dt: number) => {
+      if (level >= MAX_LEVEL || now() < warmUntil) return;
+      sampleSum += dt;
+      if (++sampleCount < 90) return;
+      if (sampleSum / sampleCount > 1 / 45) {
+        degrade();
+        warmUntil = now() + 1; // let the new setting settle before judging again
+      }
+      sampleSum = 0;
+      sampleCount = 0;
+    };
+
+    // ------------------------------------------------- shader warm-up
+    // The first time a scene is drawn, the GPU compiles its shaders and uploads its meshes, which
+    // froze the page for up to half a second mid-scroll (entering the digital world, the era swap).
+    // Do that work ahead of time, in the background, while the visitor is still at the gate.
+    let warmed = false;
+    const warmUp = async () => {
+      if (warmed) return;
+      warmed = true;
+      try {
+        await renderer.compileAsync(room, camera);
+        await renderer.compileAsync(world.scene, world.camera);
+        await renderer.compileAsync(fullScene, fullCam);
+        // (no off-screen test draw: drawing to a render target compiles different shader variants
+        // from the screen's, which cost a long freeze on slow devices and were never used)
+      } catch {
+        /* warm-up is only an optimisation */
+      }
+    };
+    // Safari has no requestIdleCallback; a short delay does the same job there
+    const idle = (fn: () => void) => (typeof window.requestIdleCallback === "function" ? window.requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 1200));
 
     let raf = 0;
     let visible = true;
@@ -865,6 +936,7 @@ export default function StoryScene({ progress, startReady, controlsRef, onConnec
       const dt = Math.min(0.05, t - last);
       last = t;
       frame(t, dt);
+      if (!reduce) measure(dt);
     };
     const resume = () => {
       cancelAnimationFrame(raf);
@@ -881,6 +953,7 @@ export default function StoryScene({ progress, startReady, controlsRef, onConnec
     document.fonts?.ready.then(() => reduce && frame(now(), 0));
     started = true;
     resume();
+    if (!reduce) idle(() => void warmUp());
 
     return () => {
       cancelAnimationFrame(raf);

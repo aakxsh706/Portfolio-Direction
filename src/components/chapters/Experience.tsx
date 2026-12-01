@@ -35,20 +35,27 @@ export function Experience() {
     () => {
       const mm = gsap.matchMedia();
 
-      // Vertical scroll drives the horizontal track, on phones too
+      // Vertical scroll drives the horizontal track, on phones too. The stage stays put with CSS
+      // sticky inside a runway as tall as the track is wide, rather than a JS pin: a pin is
+      // corrected a frame behind the phone's own scrolling, which made the section judder.
       mm.add(MQ.motion, () => {
         const track = root.current!.querySelector<HTMLElement>("[data-track]")!;
+        const stage = root.current!.querySelector<HTMLElement>("[data-work-stage]")!;
+        const runway = root.current!.querySelector<HTMLElement>("[data-work-runway]")!;
         const distance = () => track.scrollWidth - window.innerWidth;
+        const size = () => (runway.style.height = `${stage.offsetHeight + distance()}px`);
+        size();
+        ScrollTrigger.addEventListener("refreshInit", size);
 
         const scroller = gsap.to(track, {
           x: () => -distance(),
           ease: "none",
           scrollTrigger: {
-            trigger: "[data-work-stage]",
+            trigger: runway,
             start: "top top",
-            end: () => `+=${distance()}`,
-            pin: true,
-            scrub: 1,
+            end: "bottom bottom",
+            // a short catch-up keeps it silky without the cards trailing far behind the finger
+            scrub: 0.5,
             invalidateOnRefresh: true,
           },
         });
@@ -92,8 +99,13 @@ export function Experience() {
         gsap.to("[data-work-progress]", {
           scaleX: 1,
           ease: "none",
-          scrollTrigger: { trigger: "[data-work-stage]", start: "top top", end: () => `+=${distance()}`, scrub: true },
+          scrollTrigger: { trigger: runway, start: "top top", end: "bottom bottom", scrub: true },
         });
+
+        return () => {
+          ScrollTrigger.removeEventListener("refreshInit", size);
+          runway.style.height = "";
+        };
 
       });
 
@@ -153,7 +165,8 @@ export function Experience() {
     <section ref={root} id={chapter.id} data-chapter={chapter.index} aria-labelledby="work-title" className="relative bg-stage text-white">
       <DepthIntro label={`(${chapter.number}) ${chapter.title}`} titleId="work-title" lines={["Hackathons", "& projects"]} aside="built under pressure · shipped with care" target="[data-work-stage]" floats={FLOATS} />
 
-      <div data-work-stage className="relative flex min-h-svh flex-col justify-center overflow-hidden py-24 motion-safe:h-svh motion-safe:py-0">
+      <div data-work-runway className="relative">
+      <div data-work-stage className="relative flex min-h-svh flex-col justify-center overflow-hidden py-24 motion-safe:sticky motion-safe:top-0 motion-safe:h-svh motion-safe:py-0">
         <div
           data-track
           className="relative flex snap-x snap-mandatory items-center gap-[4vw] overflow-x-auto px-[clamp(1rem,4vw,3rem)] pb-6 [scrollbar-width:none] motion-safe:w-max motion-safe:snap-none motion-safe:overflow-visible motion-safe:pb-0 motion-safe:pr-[10vw] lg:motion-safe:pr-[12vw]"
@@ -195,9 +208,9 @@ export function Experience() {
               // a cover that can be swiped has to receive the gesture, so the card opens from here instead of the overlay
               data-cursor={second ? "Open" : undefined}
               onClick={second ? open : undefined}
-              className="group relative w-[82vw] shrink-0 snap-center [perspective:1400px] sm:w-[64vw] lg:w-[min(60vw,104svh)]"
+              className="group relative w-[82vw] shrink-0 snap-center sm:w-[64vw] lg:w-[min(60vw,104svh)] lg:[perspective:1400px]"
             >
-              <div data-card-tilt className="relative will-change-transform [transform-style:preserve-3d]">
+              <div data-card-tilt className="relative lg:will-change-transform lg:[transform-style:preserve-3d]">
                 <div
                   data-card-frame
                   className={`relative overflow-hidden rounded-2xl bg-stage-2 shadow-2xl shadow-black/40 lg:aspect-auto lg:h-[60svh] ${second ? "aspect-[8/5]" : "aspect-[4/5] sm:aspect-[16/11]"}`}
@@ -242,7 +255,7 @@ export function Experience() {
                   )}
                 </div>
 
-                <div className="relative mt-5 flex flex-col gap-2 px-1 [transform:translateZ(40px)] sm:flex-row sm:items-end sm:justify-between">
+                <div className="relative mt-5 flex flex-col gap-2 px-1 sm:flex-row lg:[transform:translateZ(40px)] sm:items-end sm:justify-between">
                   <h3 data-card-title className="subheading">
                     {p.title.split(" ").map((w, wi) => (
                       <span key={wi} className="inline-block overflow-hidden pb-[0.06em] align-bottom">
@@ -309,6 +322,8 @@ export function Experience() {
             </div>
           </div>
         </div>
+      </div>
+
       </div>
 
       <CaseStudy index={openIndex} origin={origin} onChange={setOpenIndex} onClose={() => setOpenIndex(null)} />

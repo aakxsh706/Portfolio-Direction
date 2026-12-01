@@ -3,7 +3,7 @@
 import { useRef, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { scrollToTarget, useLenis } from "@/components/chrome/SmoothScroll";
-import { gsap, MQ, useGSAP } from "@/lib/motion";
+import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/motion";
 
 /** where the pieces sit around the title; the order staggers when each flies past */
 const SPOTS = [
@@ -43,7 +43,14 @@ export function DepthIntro({
     () => {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
-        const stream = gsap.timeline({ scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true } });
+        // the flying pieces only exist while the intro is on screen: off screen they'd still hold
+        // GPU layers, and their huge 3D outlines forced everything after them into layers too
+        const scene = root.current!.querySelector<HTMLElement>("[data-depth-scene]")!;
+        const show = (on: boolean) => (scene.style.display = on ? "" : "none");
+        const stream = gsap.timeline({
+          scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true, onToggle: (self) => show(self.isActive) },
+        });
+        show(ScrollTrigger.isInViewport(root.current!));
         gsap.utils.toArray<HTMLElement>("[data-depth-float]").forEach((el, i) => {
           const at = i * 0.14;
           stream
@@ -62,17 +69,19 @@ export function DepthIntro({
   );
 
   return (
-    <div ref={root} className="relative h-[200svh] overflow-x-clip bg-stage">
+    <div ref={root} className="relative h-[200svh] overflow-x-clip bg-stage [contain:paint]">
       <div className="sticky top-0 grid h-svh w-full place-items-center overflow-hidden [perspective:900px]">
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_45%,color-mix(in_srgb,var(--accent)_30%,transparent)_0%,transparent_70%)]" />
-        <div aria-hidden className="absolute inset-0 [transform-style:preserve-3d]">
+        <div data-depth-scene aria-hidden className="absolute inset-0 [transform-style:preserve-3d]">
           {floats.map((f, i) => {
             const spot = SPOTS[i % SPOTS.length];
             return (
               <div
                 key={f.key}
                 data-depth-float
-                className={`absolute overflow-hidden rounded-lg border border-white/10 shadow-2xl shadow-black/50 will-change-transform ${f.wide ? "w-[clamp(10rem,19vw,17rem)]" : "w-[clamp(7rem,13vw,12rem)]"}`}
+                // phones get five pieces and no blurred shadow: each piece is a moving 3D layer,
+                // and big soft shadows on moving layers are what a phone's GPU struggles with
+                className={`absolute overflow-hidden rounded-lg border border-white/10 will-change-transform lg:shadow-2xl lg:shadow-black/50 ${i >= 5 ? "max-lg:hidden" : ""} ${f.wide ? "w-[clamp(10rem,19vw,17rem)]" : "w-[clamp(7rem,13vw,12rem)]"}`}
                 style={{ left: `${spot.x}%`, top: `${spot.y}%`, transform: `rotate(${spot.r}deg)` }}
               >
                 {f.node}

@@ -29,8 +29,9 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const instance = new Lenis({
-      lerp: 0.085,
-      wheelMultiplier: 0.9,
+      // closer to the hand: smooth, but the page doesn't trail behind the wheel
+      lerp: 0.13,
+      wheelMultiplier: 1,
       autoRaf: false,
       anchors: true,
       // touch devices keep native momentum; only wheel/trackpad is smoothed

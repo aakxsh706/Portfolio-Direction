@@ -562,12 +562,6 @@ export const LINKS = [
 ];
 
 /** End credits in the footer. */
-export const CREDITS: [string, string][] = [
-  ["Directed by", "Aakash A"],
-  ["Starring", "Code · design · video"],
-  ["Now booking", "Freelance & internships"],
-];
-
 /** Hidden bits the visitor can discover along the way. */
 export const FRAGMENTS = [
   { id: "dune", where: "About", hint: "Tucked beside the introduction" },
