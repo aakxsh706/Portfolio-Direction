@@ -31,17 +31,21 @@ export function Hud() {
           onToggle: (self) => self.isActive && journey.setChapter(i),
         });
       });
-      ScrollTrigger.create({
-        trigger: document.querySelector("[data-footer]"),
-        start: "top 90%",
-        end: "max",
-        onToggle: (self) => setOverFooter(self.isActive),
-      });
     },
     { scope: root },
   );
 
   // announce newly found bits
+  // hide the counter once the footer is on screen: the browser reports this directly, which stays
+  // right however tall the footer is (a scroll trigger ending at "max" missed a short footer)
+  useEffect(() => {
+    const footer = document.querySelector("[data-footer]");
+    if (!footer) return;
+    const io = new IntersectionObserver(([entry]) => setOverFooter(entry.isIntersecting), { rootMargin: "0px 0px -10% 0px" });
+    io.observe(footer);
+    return () => io.disconnect();
+  }, []);
+
   useEffect(() => {
     if (prevFound.current !== null && fragments.length > prevFound.current) {
       const latest = FRAGMENTS.find((f) => f.id === fragments[fragments.length - 1]);

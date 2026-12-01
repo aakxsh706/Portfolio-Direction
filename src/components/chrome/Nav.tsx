@@ -4,8 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CHAPTERS, PROFILE } from "@/lib/content";
 import { useJourney } from "@/lib/journey";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/motion";
-import { trackContact, trackCta } from "@/lib/tracking";
-import { SoundToggle } from "@/components/ui/SoundToggle";
+import { trackContact } from "@/lib/tracking";
 import { scrollToTarget, useLenis } from "./SmoothScroll";
 
 export function Nav() {
@@ -14,8 +13,6 @@ export function Nav() {
   const ready = useJourney((s) => s.ready);
   const [open, setOpen] = useState(false);
   const bar = useRef<HTMLElement>(null);
-  const pill = useRef<HTMLUListElement>(null);
-  const indicator = useRef<HTMLSpanElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
 
   const go = useCallback(
@@ -37,26 +34,6 @@ export function Nav() {
     { scope: bar, dependencies: [ready] },
   );
 
-  // slide the active-chapter marker under the current link
-  useEffect(() => {
-    const list = pill.current;
-    const mark = indicator.current;
-    if (!list || !mark) return;
-    const place = () => {
-      const link = list.querySelector<HTMLElement>(`[data-index="${chapter}"]`);
-      if (!link) return;
-      gsap.to(mark, {
-        x: (link.parentElement as HTMLElement).offsetLeft,
-        width: link.offsetWidth,
-        duration: prefersReducedMotion() ? 0 : 0.9,
-        ease: "expo.out",
-      });
-    };
-    place();
-    window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
-  }, [chapter]);
-
   return (
     <>
       <header ref={bar} className="pointer-events-none fixed inset-x-0 top-0 z-50 text-ink">
@@ -66,69 +43,10 @@ export function Nav() {
         >
           Skip to content
         </a>
-        {/* a frosted bar keeps the links readable over the page; the film stays uncovered */}
-        <div
-          aria-hidden
-          className={`absolute inset-0 border-b border-white/10 bg-[#0b0d10]/95 lg:bg-[#0b0d10]/85 lg:backdrop-blur-xl transition-opacity duration-500 ${chapter > 0 && !open ? "opacity-100" : "opacity-0"}`}
-        />
-        <div className="relative flex items-center justify-between gap-4 px-[clamp(1rem,4vw,3rem)] py-[clamp(0.6rem,1vw,0.9rem)]">
-          {/* keeps the chapter links and buttons in place now the name mark is gone */}
-          <span aria-hidden className="block h-10" />
-
-          <nav
-            data-nav-item
-            aria-label="Chapters"
-            className={`pointer-events-auto hidden xl:block ${open ? "invisible" : ""}`}
-          >
-            <ul
-              ref={pill}
-              className="relative flex items-center rounded-full border border-current/30 p-1"
-            >
-              <span
-                ref={indicator}
-                aria-hidden
-                className="absolute left-0 top-1 h-[calc(100%-0.5rem)] w-0 rounded-full bg-current"
-              />
-              {CHAPTERS.map((c) => (
-                <li key={c.id} className="relative">
-                  <a
-                    href={`#${c.id}`}
-                    data-index={c.index}
-                    aria-current={chapter === c.index ? "true" : undefined}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      go(c.id);
-                    }}
-                    className={`hud relative flex items-center gap-2 rounded-full px-3 py-2.5 transition-colors duration-500 2xl:px-4 ${
-                      chapter === c.index ? "text-bg" : "opacity-70 hover:opacity-100"
-                    }`}
-                  >
-                    <span className="hidden opacity-60 2xl:inline">{c.number}</span>
-                    {c.nav}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div className="pointer-events-auto flex items-center gap-2">
-            {/* the entrance animates this wrapper: the link's own hover transition would fight it */}
-            <div data-nav-item className={open ? "invisible" : ""}>
-              <a
-                href="#enquiry"
-                onClick={(e) => {
-                  e.preventDefault();
-                  trackCta("Hire me", "nav");
-                  go("enquiry");
-                }}
-                className="hud flex h-11 items-center whitespace-nowrap rounded-full bg-ink px-4 text-bg transition-transform hover:-translate-y-0.5"
-              >
-                Hire me
-              </a>
-            </div>
-            <div data-nav-item className={chapter === 0 ? "hidden" : "hidden sm:block"}>
-              <SoundToggle />
-            </div>
+        {/* just the menu, in the top-right corner, on its own dark backing so it reads over any
+            section; the full-screen menu it opens lists every chapter */}
+        <div className="relative flex items-center justify-end px-[clamp(1rem,4vw,3rem)] py-[clamp(0.6rem,1vw,0.9rem)]">
+          <div className="pointer-events-auto flex items-center">
             <button
               data-nav-item
               ref={menuButton}
@@ -138,7 +56,7 @@ export function Nav() {
               aria-controls="site-menu"
               aria-label={open ? "Close menu" : "Open menu"}
               onClick={() => setOpen((o) => !o)}
-              className="group relative z-[2] flex h-11 items-center gap-3 rounded-full border border-current/30 pl-4 pr-3 transition-colors duration-500 hover:border-current"
+              className={`group relative z-[2] flex h-11 items-center gap-3 rounded-full border border-current/30 pl-4 pr-3 transition-colors duration-500 hover:border-current ${open ? "" : "bg-[#0b0d10]/85 lg:backdrop-blur-xl"}`}
             >
               <span className="hud hidden sm:inline">{open ? "Close" : "Menu"}</span>
               <span aria-hidden className="relative block h-3 w-5">

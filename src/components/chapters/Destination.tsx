@@ -1,18 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useSyncExternalStore } from "react";
-import { ArrowUpRight, RotateCcw } from "lucide-react";
-import { chapterById, CREDITS, FRAGMENTS, LINKS, PROFILE } from "@/lib/content";
+import { ArrowUpRight } from "lucide-react";
+import { chapterById, FRAGMENTS, LINKS, PROFILE } from "@/lib/content";
 import { useJourney } from "@/lib/journey";
 import { gsap, MQ, SplitText, useGSAP } from "@/lib/motion";
 import { WHATSAPP_NUMBER, whatsappUrl } from "@/lib/site";
 import { trackContact } from "@/lib/tracking";
 import { WhatsAppLink } from "@/components/ui/ContactLinks";
 import { EnquiryForm } from "@/components/ui/EnquiryForm";
-import { ViewCount } from "@/components/ui/ViewCount";
-import { SoundToggle } from "@/components/ui/SoundToggle";
-import { scrollToTarget, useLenis } from "@/components/chrome/SmoothScroll";
 
 const chapter = chapterById("contact");
 
@@ -31,7 +27,6 @@ function useCityTime(timeZone: string) {
 
 export function Destination() {
   const root = useRef<HTMLElement>(null);
-  const lenis = useLenis();
   const allFound = useJourney((s) => s.fragments.length === FRAGMENTS.length);
   const time = useCityTime(PROFILE.timeZone);
   const links = WHATSAPP_NUMBER ? [{ label: "WhatsApp", detail: "Message me", href: whatsappUrl("Hi Aakash, I saw your portfolio and I'd like to discuss a project.") }, ...LINKS] : LINKS;
@@ -132,35 +127,7 @@ export function Destination() {
       </div>
 
       <footer data-footer className="relative overflow-hidden border-t border-line">
-        <div className="grid gap-10 px-[clamp(1rem,4vw,3rem)] pb-6 pt-12 md:grid-cols-4">
-          <div className="grid content-start gap-2">
-            <p className="hud text-ink-2">© 2026 {PROFILE.name}</p>
-            <Link href="/privacy/" className="hud w-fit text-ink-2 underline underline-offset-4">
-              Privacy policy
-            </Link>
-            <ViewCount />
-          </div>
-          <button
-            type="button"
-            data-cursor="Replay"
-            onClick={() => scrollToTarget(lenis, 0, 3)}
-            className="hud flex w-fit items-center gap-2 text-ink underline decoration-line underline-offset-4 transition-colors hover:text-ink"
-          >
-            Watch the story again <RotateCcw aria-hidden size={13} />
-          </button>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5">
-            {CREDITS.map(([role, who]) => (
-              <div key={role} className="contents">
-                <dt className="hud text-ink-2">{role}</dt>
-                <dd className="hud text-ink">{who}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="flex items-start justify-start gap-3 md:justify-end">
-            <SoundToggle />
-          </div>
-        </div>
-        <div aria-hidden className="overflow-hidden px-[clamp(0.5rem,1.5vw,1.5rem)]">
+        <div aria-hidden className="overflow-hidden px-[clamp(0.5rem,1.5vw,1.5rem)] pt-12">
           <p data-footer-mark className="display select-none whitespace-nowrap text-center text-[19.5vw] leading-[0.8] text-ink">
             Aakash<span className="text-accent">_</span>A
           </p>
